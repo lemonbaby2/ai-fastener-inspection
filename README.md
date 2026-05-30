@@ -175,9 +175,9 @@ A real-time inspection GUI for the conveyor demo lives at [`deployment/jetson_gu
 ## Author and citation
 
 **Mohamad Hafiz Bin Mohd Radzi**
-Universiti Sains Malaysia &mdash; B.Eng. (Electronic Engineering), 2026
+Universiti Sains Malaysia &mdash; B.Eng. (Hons.) in Mechatronic Engineering, 2026
 Supervisor: Prof. Madya Dr. Bakhtiar Affendi Rosdi
-Email: hafizmaktabsabah@gmail.com
+Email: hafizradzi8901@gmail.com
 
 If you reference this work, please cite the thesis:
 
@@ -186,7 +186,7 @@ If you reference this work, please cite the thesis:
   author       = {Mohamad Hafiz Bin Mohd Radzi},
   title        = {An AI-Driven Machine Vision System for Inspection of Screws and Nuts in Automotive Parts},
   school       = {Universiti Sains Malaysia},
-  type         = {B.Eng. thesis (EEM499)},
+  type         = {B.Eng. (Hons.) thesis (EEM499)},
   year         = {2026},
   month        = {January}
 }
