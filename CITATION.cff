@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the FYP thesis below."
+type: software
+title: "AI-Driven Machine Vision for Automotive Fastener Inspection (Fastener-YOLO)"
+authors:
+  - family-names: "Mohd Radzi"
+    given-names: "Mohamad Hafiz"
+    affiliation: "Universiti Sains Malaysia"
+    email: "hafizmaktabsabah@gmail.com"
+date-released: 2026-01-15
+license: MIT
+keywords:
+  - object-detection
+  - YOLO
+  - edge-AI
+  - Jetson
+  - machine-vision
+  - automotive
+  - quality-inspection
+preferred-citation:
+  type: thesis
+  title: "An AI-Driven Machine Vision System for Inspection of Screws and Nuts in Automotive Parts"
+  authors:
+    - family-names: "Mohd Radzi"
+      given-names: "Mohamad Hafiz"
+  institution:
+    name: "Universiti Sains Malaysia"
+  thesis-type: "B.Eng. thesis (EEM499)"
+  year: 2026
+  month: 1

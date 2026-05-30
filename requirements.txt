@@ -1,0 +1,29 @@
+# Pinned to the versions used to produce the published thesis results.
+# Tested on Windows 11 + RTX A5000 (training) and JetPack 6.x + Jetson Orin
+# Nano Super (deployment). Newer Ultralytics releases may also work but have
+# not been verified against the reported metrics.
+
+# Core
+ultralytics==8.4.0
+torch>=2.8.0
+torchvision>=0.23.0
+numpy>=1.26.0
+opencv-python>=4.10.0
+pyyaml>=6.0
+pillow>=10.0.0
+scipy>=1.13.0
+pandas>=2.2.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+tqdm>=4.66.0
+
+# Dataset reduction pipeline (resize_dataset.py)
+scikit-learn>=1.4.0
+scikit-image>=0.22.0
+
+# TensorRT export (optional, target hardware only)
+#   onnx>=1.16.0
+#   tensorrt>=10.0   # comes pre-bundled with JetPack 6.x on Jetson Orin Nano
+
+# Benchmark + edge monitoring (Jetson only)
+#   jetson-stats>=4.2   # jtop, gpu power/temp telemetry

@@ -1,0 +1,64 @@
+# Ultralytics AGPL-3.0 License — https://ultralytics.com/license
+# =============================================================================
+#   Fastener-YOLO  (based on YOLOv8n)
+# =============================================================================
+#   Modifications vs. stock YOLOv8n:
+#     1) Backbone Conv → DSConv  (Depthwise Separable Convolutions)
+#        Depthwise k×k spatial conv + pointwise 1×1 projection.
+#        Reduces FLOPs for deployment on NVIDIA Jetson Nano.
+#     2) CBAM modules injected after the last two C2f blocks (P4, P5)
+#        Suppresses specular glare from shiny metal fastener surfaces.
+#     3) nc = 12  for the 12-class fastener dataset.
+# =============================================================================
+
+# Parameters
+nc: 12  # 12 classes: 2L, 8L, 8R, Small, XL, XR, XL2, XR2, Nut, Small nut, Big nut, Inverted nut
+scales:
+  n: [0.33, 0.25, 1024]  # depth=0.33, width=0.25, max_channels=1024
+
+# Fastener-YOLO backbone (DSConv + CBAM)
+# ---------------------------------------------------------------------------
+#   DSConv (Depthwise Separable Conv) replaces standard Conv for stride-2
+#   downsampling: depthwise k×k spatial conv + pointwise 1×1 projection,
+#   each with BN + SiLU.  Faithful to the MobileNet definition.
+#   CBAM is placed after the P4 and P5 C2f blocks to refine features
+#   before they enter the PANet neck — this helps suppress glare artifacts.
+# ---------------------------------------------------------------------------
+backbone:
+  # [from, repeats,  module,   args]
+  - [-1, 1, DSConv, [64, 3, 2]]       # 0-P1/2   — depthwise separable
+  - [-1, 1, DSConv, [128, 3, 2]]      # 1-P2/4   — depthwise separable
+  - [-1, 3, C2f,    [128, True]]       # 2
+  - [-1, 1, DSConv, [256, 3, 2]]      # 3-P3/8   — depthwise separable
+  - [-1, 6, C2f,    [256, True]]       # 4
+  - [-1, 1, DSConv, [512, 3, 2]]      # 5-P4/16  — depthwise separable
+  - [-1, 6, C2f,    [512, True]]       # 6
+  - [-1, 1, CBAM,   [7]]              # 7  ← CBAM after P4 features (glare suppression)
+  - [-1, 1, DSConv, [1024, 3, 2]]     # 8-P5/32  — depthwise separable
+  - [-1, 3, C2f,    [1024, True]]      # 9
+  - [-1, 1, CBAM,   [7]]              # 10 ← CBAM after P5 features (glare suppression)
+  - [-1, 1, SPPF,   [1024, 5]]        # 11
+
+# Fastener-YOLO head (PANet neck + Detect)
+# ---------------------------------------------------------------------------
+#   Standard YOLOv8 FPN + PAN structure.
+#   Layer indices shifted due to the two extra CBAM layers in the backbone.
+# ---------------------------------------------------------------------------
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]   # 12
+  - [[-1, 7], 1, Concat, [1]]                     # 13  cat backbone P4 (layer 7, CBAM-refined)
+  - [-1, 3, C2f, [512]]                           # 14
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]   # 15
+  - [[-1, 4], 1, Concat, [1]]                     # 16  cat backbone P3 (layer 4)
+  - [-1, 3, C2f, [256]]                           # 17  (P3/8-small)
+
+  - [-1, 1, Conv, [256, 3, 2]]                    # 18
+  - [[-1, 14], 1, Concat, [1]]                    # 19  cat head P4 (layer 14)
+  - [-1, 3, C2f, [512]]                           # 20  (P4/16-medium)
+
+  - [-1, 1, Conv, [512, 3, 2]]                    # 21
+  - [[-1, 11], 1, Concat, [1]]                    # 22  cat head P5 (layer 11, SPPF output)
+  - [-1, 3, C2f, [1024]]                          # 23  (P5/32-large)
+
+  - [[17, 20, 23], 1, Detect, [nc]]               # 24  Detect(P3, P4, P5)

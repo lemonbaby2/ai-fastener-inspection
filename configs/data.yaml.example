@@ -1,0 +1,29 @@
+# Ultralytics dataset configuration for the 12-class fastener dataset.
+# Copy to data.yaml and set `path` to your local dataset root.
+#
+# Expected layout under `path`:
+#   train/images/*.jpg   train/labels/*.txt
+#   val/images/*.jpg     val/labels/*.txt
+#   test/images/*.jpg    test/labels/*.txt
+#
+# Labels are YOLO-format (one row per box: class_id cx cy w h, normalised).
+
+path: /absolute/path/to/dataset_root
+train: train/images
+val:   val/images
+test:  test/images
+
+nc: 12
+names:
+  - 2L
+  - 8L
+  - 8R
+  - Small
+  - XL
+  - XR
+  - XL2
+  - XR2
+  - Nut
+  - Small nut
+  - Big nut
+  - Inverted nut

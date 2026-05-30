@@ -1,0 +1,67 @@
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ── Virtual environments ────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+.env
+
+# ── Editors / IDEs ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Dataset (never commit raw images / labels) ──────────────────────────────
+dataset_yolo/
+reduced_dataset/
+train/
+val/
+test/
+*.rar
+*.zip
+
+# ── Training outputs ────────────────────────────────────────────────────────
+runs/
+wandb/
+mlruns/
+
+# ── Cache files from the dataset reduction pipeline ─────────────────────────
+_feature_cache.npy
+_feature_stems.txt
+*.cache
+
+# ── TensorRT engines (Jetson-specific, must be re-generated on target) ──────
+*.engine
+
+# ── Stock Ultralytics weights downloaded at runtime ─────────────────────────
+yolov8n.pt
+yolov8s.pt
+yolov5nu.pt
+yolo11n.pt
+yolo26n.pt
+rtdetr-l.pt
+
+# ── Local data analysis exports ─────────────────────────────────────────────
+dataset_analysis_output/
+
+# ── Local config overrides (real paths) ─────────────────────────────────────
+configs/data.yaml
+
+# ── Logs / temp ─────────────────────────────────────────────────────────────
+*.log
+*.tmp
+
+# ── Thesis-only working files (do not publish) ──────────────────────────────
+APPENDIX_D_THESIS.md

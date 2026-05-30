@@ -1,0 +1,11 @@
+{
+    "_comment": "Lookup table: car part ID → expected number of nuts.",
+    "2L": 1,
+    "Small": 1,
+    "XL": 3,
+    "XR": 3,
+    "XL2": 3,
+    "XR2": 3,
+    "8L": 2,
+    "8R": 2
+}
