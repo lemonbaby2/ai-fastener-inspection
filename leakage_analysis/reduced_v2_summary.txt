@@ -1,0 +1,28 @@
+REDUCED DATASET v2 — Group-aware rebuild
+================================================================
+
+Source full dataset: C:\Users\User\Desktop\fyp\burnmarkv5_deploy_no_flip\burnmarkv5_deploy_no_flip\FUll dataset\Dataset
+Output: C:\Users\User\Desktop\fyp\burnmarkv5_deploy_no_flip\burnmarkv5_deploy_no_flip\reduced_dataset_v2
+
+Target total images: 1429
+Per-split target: train 70%, val 20%, test 10%
+
+Actual counts:
+  train: 1000
+    val:  286
+   test:  143
+
+Per-class instance counts (instances / images):
+  class                   train            val           test
+  2L                139/138         42/42          21/20     
+  8L                 19/19          10/10           3/3      
+  8R                 67/67          17/17           9/9      
+  Small             226/199         74/72          40/36     
+  XL                163/161         40/40          21/21     
+  XR                127/127         41/41          20/20     
+  XL2               164/164         31/31          20/20     
+  XR2               125/125         33/33          14/14     
+  Nut               607/408        151/113         86/58     
+  Small nut         316/174         78/48          40/24     
+  Big nut           657/296        169/79          93/43     
+  Inverted nut      219/134         68/44          40/23     

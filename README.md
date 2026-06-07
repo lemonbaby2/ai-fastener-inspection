@@ -1,29 +1,28 @@
 # AI-Driven Machine Vision for Automotive Fastener Inspection
 
-> An edge-deployable, real-time object-detection system that inspects screws and nuts on automotive bracket sub-assemblies. **Fastener-YOLO** — a YOLOv8n variant with depthwise separable convolutions and CBAM attention — sustains **59.2 FPS at 15 W** on an NVIDIA Jetson Orin Nano while achieving **mAP@0.5:0.95 = 0.910** across twelve hierarchical classes.
+> An edge-deployable, real-time object-detection system that inspects screws and nuts on automotive bracket sub-assemblies. **Fastener-YOLO** — a YOLOv8n variant with depthwise separable convolutions and CBAM attention — sustains **59.2 FPS at 15 W** on an NVIDIA Jetson Orin Nano while achieving **mAP@0.5:0.95 = 0.926** on a leakage-corrected test subset of twelve hierarchical classes.
 
 <p align="center">
   <img src="assets/figure_4_1_pareto_master.png" alt="Pareto frontier: accuracy versus throughput on Jetson Orin Nano" width="780"/>
 </p>
 
-<p align="center"><em>Pareto frontier of accuracy versus on-device throughput. Fastener-YOLO matches the YOLOv8n baseline accuracy with 8.6&nbsp;% fewer parameters.</em></p>
+<p align="center"><em>Pareto frontier of accuracy versus on-device throughput. Fastener-YOLO trades 0.45 mAP-points against the YOLOv8n baseline for 8.6&nbsp;% fewer parameters and 10.7&nbsp;% fewer GFLOPs.</em></p>
 
 ---
 
-## Headline result
+## Headline result (leakage-corrected, see [docs/LEAKAGE_ANALYSIS.md](docs/LEAKAGE_ANALYSIS.md))
 
 | Metric | Value | Target | Margin |
 |---|---|---|---|
-| mAP@0.5 (test split, 3,787 images) | **0.9947** | > 0.90 | +9.5 pp |
-| mAP@0.5:0.95 | **0.9099 &plusmn; 0.0006** | n/a | &mdash; |
+| mAP@0.5 (clean test, 586 images) | **0.9950 &plusmn; 0.0000** | > 0.90 | +9.5 pp |
+| mAP@0.5:0.95 (clean test) | **0.9257 &plusmn; 0.0036** | n/a | &mdash; |
 | Throughput on Jetson Orin Nano (15 W, FP16 TensorRT) | **59.2 FPS** | &ge; 15 FPS | 3.95&times; |
 | Throughput on Jetson Orin Nano (MAXN_SUPER, FP16 TensorRT) | **73.8 FPS** | &ge; 15 FPS | 4.92&times; |
 | Parameters | **2.75 M** | n/a | &minus;8.6 % vs YOLOv8n |
 | GFLOPs | **3.66** | n/a | &minus;10.7 % vs YOLOv8n |
 | p95 latency at 15 W | **17.9 ms** | n/a | &mdash; |
 
-Numbers are mean of three random seeds (42, 123, 456) on the held-out test split.
-Full per-mode and per-architecture tables are in [docs/RESULTS.md](docs/RESULTS.md).
+Numbers are seed-averaged across three random seeds (42, 123, 456) on a 586-image group-disjoint subset of the original held-out test split. The original v3 image-level random split contained 84.5&nbsp;% per-capture-session leakage; the cleanup methodology that produced the 586-image subset is documented in [docs/LEAKAGE_ANALYSIS.md](docs/LEAKAGE_ANALYSIS.md). Full per-architecture clean-vs-leaky comparison is in [docs/RESULTS.md](docs/RESULTS.md).
 
 ---
 
@@ -34,18 +33,19 @@ Source code, model definitions, pretrained checkpoints, reproducibility scripts 
 
 ```
 ai-fastener-inspection/
-|-- README.md                 <- you are here
-|-- LICENSE                   <- MIT (Ultralytics components remain AGPL-3.0)
+|-- README.md                  <- you are here
+|-- LICENSE                    <- MIT (Ultralytics components remain AGPL-3.0)
 |-- requirements.txt
-|-- configs/                  <- dataset + parts lookup table
-|-- models/                   <- Fastener-YOLO + ablation YAMLs + patch script
-|-- weights/                  <- 7 trained checkpoints, one per architecture
-|-- scripts/                  <- train, benchmark, export, infer, dataset prep
-|-- deployment/               <- Jetson orchestrator, real-time GUI
-|-- figures/                  <- matplotlib scripts that produce every figure
-|-- assets/                   <- rendered PNGs for the README / thesis
-|-- results/                  <- aggregated CSVs (training + Jetson sweep)
-`-- docs/                     <- ARCHITECTURE.md, RESULTS.md, REPRODUCIBILITY.md
+|-- configs/                   <- dataset + parts lookup table
+|-- models/                    <- Fastener-YOLO + ablation YAMLs + patch script
+|-- weights/                   <- 7 trained checkpoints, one per architecture
+|-- scripts/                   <- train, benchmark, export, infer, dataset prep
+|-- deployment/                <- Jetson orchestrator, real-time GUI
+|-- figures/                   <- matplotlib scripts that produce every figure
+|-- assets/                    <- rendered PNGs for the README / thesis
+|-- results/                   <- aggregated CSVs (Jetson sweep + clean-test re-eval)
+|-- leakage_analysis/          <- group-aware split + residual audit + clean-test re-eval
+`-- docs/                      <- ARCHITECTURE.md, RESULTS.md, REPRODUCIBILITY.md, LEAKAGE_ANALYSIS.md
 ```
 
 ---
@@ -119,11 +119,21 @@ python scripts/train_fastener.py
 # Run the full 21-run ablation across 3 seeds (~600 GPU-hours)
 python scripts/train_ablation.py --seeds 42 123 456
 
-# Benchmark every checkpoint and emit CSVs
+# Benchmark every checkpoint on the original test split
 python scripts/benchmark.py --ablation-dir runs/ablation
+
+# Reproduce the leakage analysis and clean-test re-evaluation (~30 min)
+python leakage_analysis/parse_groups.py
+python leakage_analysis/build_clean_test.py
+python leakage_analysis/feature_audit.py
+python scripts/benchmark.py --all-seeds \
+    --data leakage_analysis/data_clean.yaml \
+    --ablation-dir runs/ablation \
+    --output-dir leakage_analysis/benchmark_clean
+python leakage_analysis/build_comparison_table.py
 ```
 
-A walk-through is in [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+A walk-through of the leakage analysis methodology is in [docs/LEAKAGE_ANALYSIS.md](docs/LEAKAGE_ANALYSIS.md); a walk-through of the full reproducibility pipeline is in [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 
 ---
 

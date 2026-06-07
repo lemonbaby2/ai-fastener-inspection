@@ -1,0 +1,39 @@
+RESIDUAL NEAR-DUPLICATION AUDIT
+========================================================================
+
+Pool size (train+val) : 34067
+Clean test size       : 586
+Metric : cosine distance in cached 894-d feature space
+
+Distribution of nearest-neighbour distances:
+  min     : 0.0000
+  p10     : 0.0000
+  p25     : 0.0001
+  median  : 0.0005
+  p75     : 0.0012
+  p90     : 0.0021
+  max     : 0.0091
+  mean    : 0.0008
+
+Fraction of clean-test images with NN distance <= threshold:
+  <= 0.0001  (exact-or-numerical-noise    ) :  19.62% (115 images)
+  <= 0.0005  (near-duplicate (calibrated) ) :  50.34% (295 images)
+  <= 0.0010  (highly similar              ) :  67.75% (397 images)
+  <= 0.0050  (visually similar            ) :  99.15% (581 images)
+  <= 0.0150  (random-pair baseline        ) : 100.00% (586 images)
+
+Calibration reference (this dataset, on the 894-d feature):
+  - distance between two random clean-test images : median ~0.015
+  - distance between a known-leaked test image and its train mate : median ~0.0001
+  - so any value <= 0.001 indicates a residual near-duplicate even after
+    exp_ID grouping was applied.
+
+Interpretation:
+  - clean-test NN distance / random-pair distance ratio = 0.032
+    (1.0 = clean test indistinguishable from random; smaller = closer to train)
+  - WARNING: 67.7% of clean-test images still have a strong
+    residual near-duplicate (NN distance <= 0.001) in train+val. The
+    exp_ID group key catches per-capture-session leakage but does not
+    catch the case where the same physical bracket was captured under
+    multiple exp_IDs. This is a dataset-collection limitation that the
+    thesis must acknowledge.

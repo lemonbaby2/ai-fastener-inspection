@@ -1,0 +1,13 @@
+class_id,class_name,n_instances,n_images
+0,2L,68,68
+1,8L,4,4
+2,8R,0,0
+3,Small,99,99
+4,XL,92,92
+5,XR,86,86
+6,XL2,119,119
+7,XR2,117,117
+8,Nut,266,166
+9,Small nut,224,116
+10,Big nut,514,225
+11,Inverted nut,185,103

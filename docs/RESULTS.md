@@ -1,22 +1,24 @@
 # Empirical results
 
-All numbers are the mean of three random seeds (42, 123, 456). Standard deviations are reported as &plusmn; where space permits; 95 % confidence intervals are in the raw CSVs under `results/`.
+All numbers are the mean of three random seeds (42, 123, 456). Standard deviations are reported as &plusmn; where space permits; 95 % confidence intervals are in the raw CSVs under `results/` and `leakage_analysis/benchmark_clean/`.
 
-## 1. Full-data architecture comparison
+## 1. Full-data architecture comparison — leakage-corrected
 
-Test split (3,787 images, 9,659 instances), measured at the **15 W** Jetson Orin Nano profile after FP16 TensorRT export.
+Held-out 586-image group-disjoint subset of the original test split (see [docs/LEAKAGE_ANALYSIS.md](LEAKAGE_ANALYSIS.md)). Latency and FPS columns are measured on the **15 W** Jetson Orin Nano profile after FP16 TensorRT export; mAP / precision / recall / F1 are computed on the clean test at FP32 PyTorch on an RTX 5060 Laptop. The original v3 numbers measured on the leaky 3,787-image test split are shown for context.
 
-| Model | Params (M) | GFLOPs | mAP@0.5 | mAP@0.5:0.95 | Latency (ms) | FPS | p95 (ms) |
-|---|---|---|---|---|---|---|---|
-| YOLOv8s | 11.14 | 14.34 | 0.9948 | **0.9404** &plusmn; 0.0009 | 19.60 | 51.0 | 19.80 |
-| YOLOv8n (baseline) | 3.01 | 4.10 | 0.9947 | 0.9094 &plusmn; 0.0013 | 15.33 | 65.2 | 15.53 |
-| **Fastener-YOLO** | **2.75** | **3.66** | **0.9947** | **0.9099** &plusmn; 0.0006 | **16.88** | **59.2** | **17.86** |
-| YOLOv8n + DSConv only | 2.67 | 3.66 | 0.9947 | 0.9034 | 16.30 | 61.4 | 17.39 |
-| YOLOv5n | 2.51 | 3.59 | 0.9946 | 0.8996 | 14.75 | 67.8 | 14.96 |
-| YOLOv8n + CBAM only | 3.10 | 4.10 | 0.9938 | 0.8970 | 15.73 | 63.5 | 15.99 |
-| RT-DETR-L | 32.83 | 54.02 | 0.9945 | 0.8773 &plusmn; 0.0258 | &mdash; | &mdash; | &mdash; |
+| Model | Params (M) | GFLOPs | clean mAP@0.5 | clean mAP@0.5:0.95 | leaky mAP@0.5:0.95 | &Delta; pp | Latency (ms) | FPS | p95 (ms) |
+|---|---|---|---|---|---|---|---|---|---|
+| YOLOv8s | 11.14 | 14.34 | 0.9950 | **0.9576** &plusmn; 0.0004 | 0.9387 | +1.89 | 19.60 | 51.0 | 19.80 |
+| YOLOv8n (baseline) | 3.01 | 4.10 | 0.9950 | **0.9302** &plusmn; 0.0008 | 0.9070 | +2.32 | 15.33 | 65.2 | 15.53 |
+| **Fastener-YOLO** | **2.75** | **3.66** | **0.9950** | **0.9257** &plusmn; 0.0036 | 0.9099 | +1.58 | **16.88** | **59.2** | **17.86** |
+| YOLOv8n + DSConv only | 2.67 | 3.66 | 0.9949 | 0.9242 | 0.9018 | +2.24 | 16.30 | 61.4 | 17.39 |
+| YOLOv5n | 2.51 | 3.59 | 0.9948 | 0.9252 | 0.8996 | +2.56 | 14.75 | 67.8 | 14.96 |
+| YOLOv8n + CBAM only | 3.10 | 4.10 | 0.9941 | 0.9165 | 0.8983 | +1.82 | 15.73 | 63.5 | 15.99 |
+| RT-DETR-L | 32.83 | 54.02 | 0.9950 | 0.8776 &plusmn; 0.0255 | (TRT failed) | &mdash; | &mdash; | &mdash; | &mdash; |
 
-> RT-DETR-L FP16 export is pending a wrapper-class fix; the FP32 PyTorch number is 6.1 FPS on the same hardware, off the lower-right corner of the Pareto frontier.
+> Three observations: (i) mAP@0.5 stays saturated near 0.995 across every architecture because the inspection environment is optically controlled; (ii) mAP@0.5:0.95 went up by 1.58 - 2.56 pp on every architecture under clean-test evaluation because the clean subset is biased toward singleton-burst captures; (iii) the architectural ranking is preserved; Fastener-YOLO now sits 0.45 pp behind YOLOv8n on mAP@0.5:0.95 (was tied on leaky split) at 8.6 % fewer parameters and 10.7 % fewer GFLOPs &mdash; the contribution is parameter-efficient deployment, not accuracy ceiling.
+
+> RT-DETR-L FP16 TensorRT engine could not be exported via the Ultralytics YOLO() wrapper used in the deployed pipeline; the FP32 PyTorch numbers above are at 6.1 FPS on the Jetson at the same power profile. A wrapper-class fix to route .engine files through RTDETR() is documented in the repository.
 
 ## 2. Fastener-YOLO across all three Orin Nano power profiles
 

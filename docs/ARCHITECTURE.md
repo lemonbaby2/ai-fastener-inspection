@@ -24,16 +24,16 @@ The Convolutional Block Attention Module (Woo et al. 2018) sequentially applies 
 
 ## Why these two together and not separately
 
-| Variant | Params (M) | GFLOPs | mAP@0.5 | mAP@0.5:0.95 | Verdict |
-|---|---|---|---|---|---|
-| YOLOv8n (baseline) | 3.01 | 4.10 | 0.9947 | 0.9094 | reference |
-| YOLOv8n + CBAM only | 3.10 | 4.10 | 0.9938 | 0.8970 | **hurts** &mdash; attention without capacity to spend |
-| YOLOv8n + DSConv only | 2.67 | 3.66 | 0.9947 | 0.9034 | slightly worse |
-| **Fastener-YOLO** | **2.75** | **3.66** | **0.9947** | **0.9099** | **parity at 8.6 % fewer params** |
+Numbers below are seed-averaged across three random seeds (42, 123, 456) on the **leakage-corrected 586-image test subset** described in [docs/LEAKAGE_ANALYSIS.md](LEAKAGE_ANALYSIS.md). The leaky-test mAP@0.5:0.95 values (3,787 images, original v3 split) are shown in parentheses for context.
 
-The numbers are the mean of three random seeds (42, 123, 456) on the held-out test split.
+| Variant | Params (M) | GFLOPs | mAP@0.5 | mAP@0.5:0.95 (clean) | (leaky) | Verdict |
+|---|---|---|---|---|---|---|
+| YOLOv8n (baseline) | 3.01 | 4.10 | 0.9950 | **0.9302** | (0.9070) | reference |
+| YOLOv8n + CBAM only | 3.10 | 4.10 | 0.9941 | 0.9165 | (0.8983) | **hurts** &mdash; attention without capacity to spend |
+| YOLOv8n + DSConv only | 2.67 | 3.66 | 0.9949 | 0.9242 | (0.9018) | slightly worse than baseline |
+| **Fastener-YOLO** | **2.75** | **3.66** | **0.9950** | **0.9257** | (0.9099) | **0.45 pp below baseline at 8.6 % fewer params** |
 
-The interpretation is that DSConv removes capacity, and CBAM redirects what remains toward the discriminative regions of the nut crop. Neither change is helpful in isolation; the combination is.
+The interpretation is that DSConv removes capacity, and CBAM redirects what remains toward the discriminative regions of the nut crop. Neither change is helpful in isolation. Their combination recovers most of the CBAM-only accuracy loss while preserving the DSConv-only cost saving. On the leakage-corrected evaluation, Fastener-YOLO sits 0.45 mAP-points behind the unmodified YOLOv8n baseline at a measurably smaller parameter footprint &mdash; the contribution is parameter-efficient deployment for an embedded target, not a Pareto-dominant accuracy proposal.
 
 ## What was *not* changed
 

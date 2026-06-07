@@ -1,0 +1,67 @@
+LEAKAGE ANALYSIS — Group Parsing Summary
+========================================================================
+
+Dataset root: C:\Users\User\Desktop\fyp\burnmarkv5_deploy_no_flip\burnmarkv5_deploy_no_flip\FUll dataset\Dataset
+
+Per-split image counts:
+  train:  26497
+    val:   7570
+   test:   3787
+  TOTAL:  37854
+
+Group-key origin:
+  exp<N>      tokens :  14758
+  ts_ bucket  (fallback) :  23096
+  orphan      (last resort):      0
+
+Distinct groups: 11626
+Mean frames per group: 3.26
+
+Top-10 largest groups (potential capture clips):
+  ts_20260116_21105    72 frames  splits=[test,train,val]
+  ts_20260116_21448    64 frames  splits=[test,train,val]
+  ts_20260116_20883    60 frames  splits=[test,train,val]
+  ts_20260116_20887    60 frames  splits=[test,train,val]
+  ts_20260116_20888    60 frames  splits=[test,train,val]
+  ts_20260116_20900    60 frames  splits=[test,train,val]
+  ts_20260116_20903    60 frames  splits=[test,train,val]
+  ts_20260116_20904    60 frames  splits=[test,train,val]
+  ts_20260116_20905    60 frames  splits=[test,train,val]
+  ts_20260116_20906    60 frames  splits=[test,train,val]
+
+LEAKAGE SIGNATURE (groups spanning multiple splits):
+  groups in test AND train         : 1852
+  groups in test AND val           : 1031
+  groups in val  AND train         : 3049
+  groups in any 2+ splits          : 4102
+
+TEST-SET LEAKAGE EXPOSURE:
+  test images total                  : 3787
+  test images whose group is in train OR val : 3201
+  pct of test contaminated           : 84.53%
+  test images surviving as clean test: 586
+
+Group-size distribution (count of groups by frame count):
+     1 frames:  5223 groups
+     2 frames:  2531 groups
+     3 frames:   919 groups
+     4 frames:  2377 groups
+     5 frames:    96 groups
+     6 frames:    21 groups
+     7 frames:     6 groups
+     8 frames:   114 groups
+    12 frames:     6 groups
+    16 frames:    12 groups
+    20 frames:    11 groups
+    24 frames:    16 groups
+    28 frames:    19 groups
+    32 frames:    26 groups
+    36 frames:    35 groups
+    40 frames:    47 groups
+    44 frames:    48 groups
+    48 frames:    51 groups
+    52 frames:    26 groups
+    56 frames:    19 groups
+    60 frames:    21 groups
+    64 frames:     1 groups
+    72 frames:     1 groups
