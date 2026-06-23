@@ -1960,6 +1960,11 @@ def aggregate_seed_results(model_name: str, seed_results: list[dict]) -> dict:
             t_cv = float(_stats.t.ppf(0.975, df=len(arr) - 1))
             lo   = mean - t_cv * se
             hi   = mean + t_cv * se
+            # All benchmarked metrics (sizes, params, FLOPs, timings, FPS, temps,
+            # power, accuracy fractions) are non-negative, so a symmetric CR can
+            # produce a meaningless negative lower bound on small, high-variance
+            # samples (e.g. the RT-DETR engine file size). Clamp the lower bound.
+            lo   = max(0.0, lo)
         else:
             lo = hi = mean
 

@@ -88,7 +88,7 @@ The ablation (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) demonstrates the
 ### 1. Install
 
 ```bash
-git clone https://github.com/<your-username>/ai-fastener-inspection.git
+git clone https://github.com/hafizradzi8901/ai-fastener-inspection.git
 cd ai-fastener-inspection
 python -m venv .venv && . .venv/bin/activate     # PowerShell: . .venv/Scripts/Activate.ps1
 pip install -r requirements.txt

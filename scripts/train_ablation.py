@@ -128,7 +128,7 @@ def parse_args():
     parser.add_argument("--batch", type=int, default=16, help="Batch size (default: 16)")
     parser.add_argument("--imgsz", type=int, default=640, help="Image size (default: 640)")
     parser.add_argument("--device", type=str, default="0", help="Device (default: '0')")
-    parser.add_argument("--patience", type=int, default=25, help="Early stopping patience (default: 50)")
+    parser.add_argument("--patience", type=int, default=25, help="Early stopping patience (default: 25)")
     parser.add_argument("--seeds", type=str, default="42,123,456",
                         help="Comma-separated random seeds for repeated runs (default: '42,123,456')")
     parser.add_argument("--resume-from", type=int, default=1,

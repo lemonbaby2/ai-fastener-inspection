@@ -8,7 +8,7 @@
   Methodology parameters (thesis-specified):
     • 300 epochs, batch size 16, input size 640×640
     • SGD optimiser, lr0 = 0.01, Cosine Annealing schedule
-    • Early stopping patience = 50
+    • Early stopping patience = 25
     • 100% YOLOv8-Mosaic augmentation
 
   Usage:
@@ -35,13 +35,13 @@ def main():
     results = model.train(
         data        = str(DATA_YAML),
         epochs      = 300,
-        batch       = 32,
+        batch       = 16,
         imgsz       = 640,
         optimizer   = "SGD",
         device      = 0,             # use GPU 0 (RTX 5060)
         lr0         = 0.01,          # initial learning rate
         cos_lr      = True,          # cosine annealing schedule
-        patience    = 50,            # early stopping patience
+        patience    = 25,            # early stopping patience
 
         # ── 100% Mosaic augmentation ─────────────────────────────────────
         # Mosaic is disabled for the final 10 epochs (default) to let the
