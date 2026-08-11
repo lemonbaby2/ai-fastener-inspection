@@ -29,6 +29,7 @@
 import argparse
 import json
 import queue
+import sys
 import threading
 import time
 import tkinter as tk
@@ -40,6 +41,12 @@ import cv2
 import numpy as np
 from PIL import Image, ImageTk
 from ultralytics import YOLO
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from models.runtime_modules import register_ultralytics_modules
 
 
 # ── Paths ────────────────────────────────────────────────────────────────────
@@ -397,6 +404,7 @@ class DefectDetectionApp:
             if not self.weights.exists():
                 self._set_status("NO WEIGHTS", "#da3633")
                 return
+            register_ultralytics_modules()
             self.model = YOLO(str(self.weights), task="detect")
 
         self.running = True

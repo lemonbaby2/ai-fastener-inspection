@@ -1,0 +1,13 @@
+{
+  "station_id": "JETSON-ORIN-01",
+  "operation_id": "SCREW-TIGHTENING",
+  "tool_classes": ["tool_tip", "screwdriver_tip"],
+  "normal_fastener_classes": ["Nut"],
+  "defect_classes": ["Small nut", "Big nut", "Inverted nut"],
+  "expected_fasteners": 3,
+  "steps": [
+    {"id": "S01", "label": "Screw 1", "rect": [0.10, 0.18, 0.30, 0.48]},
+    {"id": "S02", "label": "Screw 2", "rect": [0.70, 0.18, 0.90, 0.48]},
+    {"id": "S03", "label": "Screw 3", "rect": [0.40, 0.55, 0.60, 0.88]}
+  ]
+}

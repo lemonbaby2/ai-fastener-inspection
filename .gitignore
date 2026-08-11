@@ -44,6 +44,8 @@ _feature_stems.txt
 
 # ── TensorRT engines (Jetson-specific, must be re-generated on target) ──────
 *.engine
+weights/*.onnx
+weights/*.metadata.json
 
 # ── Stock Ultralytics weights downloaded at runtime ─────────────────────────
 yolov8n.pt

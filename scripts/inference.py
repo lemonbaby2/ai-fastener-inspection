@@ -18,6 +18,11 @@ import cv2
 from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from models.runtime_modules import register_ultralytics_modules
 
 # ── 12-class fastener palette (BGR for OpenCV) ───────────────────────────────
 CLASS_NAMES = [
@@ -47,18 +52,10 @@ NEEDS_PATCH = {"yolov8n_cbam", "yolov8n_dsconv", "fastener_yolo"}
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
 def _ensure_patches(model_name: str) -> None:
-    """Load CBAM / DSConv into Ultralytics if the model needs them."""
+    """Register CBAM / DSConv without modifying the installed package."""
     if not any(p in model_name for p in NEEDS_PATCH):
         return
-    try:
-        from ultralytics.nn.modules.conv import CBAM, DSConv  # noqa: F401
-    except ImportError:
-        patch = ROOT / "patch_ultralytics.py"
-        if not patch.exists():
-            sys.exit("ERROR: patch_ultralytics.py not found.")
-        import subprocess, importlib, ultralytics.nn.modules.conv as _cm
-        subprocess.run([sys.executable, str(patch)], check=True)
-        importlib.reload(_cm)
+    register_ultralytics_modules()
 
 
 def _scan_weights() -> list:

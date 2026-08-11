@@ -5,6 +5,12 @@ import traceback
 from pathlib import Path
 from ultralytics import YOLO, RTDETR
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from models.runtime_modules import register_ultralytics_modules
+
 
 def _load(weights_path, label: str = ""):
     """Pick the correct Ultralytics wrapper. RT-DETR engines need RTDETR()
@@ -70,20 +76,8 @@ def parse_args():
     return parser.parse_args()
 
 def ensure_patches():
-    """Register CBAM/DSConv modules if not already available."""
-    try:
-        from ultralytics.nn.modules.conv import CBAM, DSConv
-    except ImportError:
-        print("  [PATCH] Running patch_ultralytics.py ...")
-        patch_script = ROOT / "patch_ultralytics.py"
-        if not patch_script.exists():
-            sys.exit("ERROR: patch_ultralytics.py not found.")
-        import subprocess
-        subprocess.run([sys.executable, str(patch_script)], check=True)
-        import importlib
-        import ultralytics.nn.modules.conv as conv_mod
-        importlib.reload(conv_mod)
-        print("  [PATCH] Done.")
+    """Register CBAM/DSConv modules without editing site-packages."""
+    register_ultralytics_modules()
 
 def export_one(weights: Path, label: str, imgsz: int, output_dir: Path):
     print(f"\n>>> Exporting: {label}")

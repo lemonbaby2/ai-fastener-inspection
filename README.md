@@ -85,6 +85,15 @@ The ablation (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) demonstrates the
 
 ## Quick start
 
+For Jetson Orin Nano + IMX219 ordered SOP deployment, use
+[`docs/JETSON_SOP_ZH.md`](docs/JETSON_SOP_ZH.md). It includes a root-free
+DSConv loader, ROI calibration, S01/S02/S03 enforcement, TensorRT export,
+MES event reporting, and electric-screwdriver UDP input.
+
+The complete 2026-08-11 implementation record, accuracy evidence, industrial
+visualization plan, and 15-chart report pack are available in
+[`reports/jetson_sop_2026-08-11/`](reports/jetson_sop_2026-08-11/README.md).
+
 ### 1. Install
 
 ```bash
@@ -94,13 +103,20 @@ python -m venv .venv && . .venv/bin/activate     # PowerShell: . .venv/Scripts/A
 pip install -r requirements.txt
 ```
 
-### 2. Patch Ultralytics so it understands DSConv + CBAM
+### 2. Register DSConv + CBAM
 
-The custom modules are not part of the upstream Ultralytics distribution. A one-shot patcher injects them and makes a timestamped backup of every file it touches:
+Inference and export entry points register the custom modules in memory through
+`models/runtime_modules.py`. They do not modify the installed Ultralytics
+package. This is the supported path on Jetson when Ultralytics is installed in
+a root-owned `/usr/local` directory.
 
 ```bash
-python models/patch_ultralytics.py
+python run_imx219_fastener.py --weights weights/fastener_yolo_best.pt
 ```
+
+The legacy `models/patch_ultralytics.py` is only needed when constructing a new
+model from the custom YAML for training. Run it only against a writable,
+environment-local Ultralytics installation, never the Jetson system package.
 
 ### 3. Run inference on a webcam or a folder of images
 
