@@ -64,6 +64,7 @@ configs/data.yaml
 # ── Logs / temp ─────────────────────────────────────────────────────────────
 *.log
 *.tmp
+logs/
 
 # ── Thesis-only working files (do not publish) ──────────────────────────────
 APPENDIX_D_THESIS.md

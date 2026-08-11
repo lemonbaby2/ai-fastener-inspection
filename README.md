@@ -1,5 +1,7 @@
 # AI-Driven Machine Vision for Automotive Fastener Inspection
 
+> **宁波 2026-08-11 双模型落地分支：**新增 YOLOv8s + Fastener-YOLO 双模型保守裁决、控制器顺序防错、扭矩/角度/PSet 复核、SQLite MES 离线队列与幂等重试。请从 [宁波部署指南](docs/NINGBO_DEPLOYMENT_ZH.md) 和 [完整分析报告](reports/ningbo_2026-08-11/ANALYSIS_REPORT_ZH.md) 开始。现有权重尚未通过宁波现场标注集验收，不应直接自动放行。
+
 > An edge-deployable, real-time object-detection system that inspects screws and nuts on automotive bracket sub-assemblies. **Fastener-YOLO** — a YOLOv8n variant with depthwise separable convolutions and CBAM attention — sustains **59.2 FPS at 15 W** on an NVIDIA Jetson Orin Nano while achieving **mAP@0.5:0.95 = 0.926** on a leakage-corrected test subset of twelve hierarchical classes.
 
 <p align="center">

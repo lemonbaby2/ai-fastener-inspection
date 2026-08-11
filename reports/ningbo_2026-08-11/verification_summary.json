@@ -1,0 +1,28 @@
+{
+  "date": "2026-08-11",
+  "environment": {
+    "os": "Windows",
+    "python": "3.12.3",
+    "torch": "2.8.0+cpu",
+    "torchvision": "0.23.0+cpu",
+    "ultralytics": "8.4.0",
+    "opencv": "4.10.0"
+  },
+  "checks": [
+    {"name": "python_compile", "status": "PASS"},
+    {"name": "unit_tests", "status": "PASS", "passed": 16, "failed": 0},
+    {"name": "dual_weight_load", "status": "PASS"},
+    {"name": "mock_wrong_order_block", "status": "PASS"},
+    {"name": "mock_mes_503_idempotent_retry", "status": "PASS", "pending_after_retry": 0},
+    {"name": "ningbo_video_five_frame_domain_smoke", "status": "PASS", "interpretation": "domain shift detected; not an accuracy result"},
+    {"name": "production_entry_udp_s01_s02_s03", "status": "PASS", "final_qc": "FAIL", "interpretation": "fail-closed because both models did not confirm expected count"}
+  ],
+  "not_executed": [
+    "Ningbo labelled-dataset accuracy acceptance",
+    "Jetson TensorRT dual-model benchmark",
+    "Real tightening-controller integration",
+    "Real PLC interlock integration",
+    "Real MES integration",
+    "72/168-hour station stability"
+  ]
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=Ningbo dual-model fastener inspection
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=inspection
+Group=inspection
+WorkingDirectory=/opt/ai-fastener-inspection
+EnvironmentFile=/etc/ai-fastener-inspection.env
+ExecStart=/opt/ai-fastener-inspection/.venv/bin/python run_ningbo_dual_inspection.py --config configs/ningbo_station.local.json --source imx219 --device 0 --mode controller --torque-udp-port 9901 --mes-url ${MES_URL} --plc-udp-host ${PLC_HOST} --plc-udp-port ${PLC_PORT} --headless
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

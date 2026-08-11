@@ -1,0 +1,44 @@
+{
+  "station_id": "NB-LINE01-ST10",
+  "line_id": "NB-LINE01",
+  "operation_id": "SCREW-TIGHTENING",
+  "product_model": "CONFIGURE-ME",
+  "recipe_id": "NB-FASTENER-001",
+  "sop_version": "2026.08.11",
+  "tool_classes": ["tool_tip", "screwdriver_tip"],
+  "normal_fastener_classes": ["Nut"],
+  "defect_classes": ["Small nut", "Big nut", "Inverted nut"],
+  "expected_fasteners": 3,
+  "steps": [
+    {
+      "id": "S01",
+      "label": "螺钉1",
+      "rect": [0.10, 0.18, 0.30, 0.48],
+      "pset_id": "P001",
+      "torque_min_nm": 1.80,
+      "torque_max_nm": 2.20,
+      "angle_min_deg": 20.0,
+      "angle_max_deg": 180.0
+    },
+    {
+      "id": "S02",
+      "label": "螺钉2",
+      "rect": [0.70, 0.18, 0.90, 0.48],
+      "pset_id": "P001",
+      "torque_min_nm": 1.80,
+      "torque_max_nm": 2.20,
+      "angle_min_deg": 20.0,
+      "angle_max_deg": 180.0
+    },
+    {
+      "id": "S03",
+      "label": "螺钉3",
+      "rect": [0.40, 0.55, 0.60, 0.88],
+      "pset_id": "P001",
+      "torque_min_nm": 1.80,
+      "torque_max_nm": 2.20,
+      "angle_min_deg": 20.0,
+      "angle_max_deg": 180.0
+    }
+  ]
+}

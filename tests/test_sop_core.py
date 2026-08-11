@@ -38,6 +38,19 @@ class SOPStateMachineTest(unittest.TestCase):
         self.assertEqual(event.kind, "tightening_failed")
         self.assertEqual(fsm.current_index, 0)
 
+    def test_controller_step_enforces_order(self):
+        fsm = SOPStateMachine(self.steps, dwell_frames=1)
+        event = fsm.trigger_step("S02", tightening_ok=True)
+        self.assertEqual(event.kind, "wrong_order")
+        self.assertEqual(event.expected_step, "S01")
+        self.assertEqual(fsm.trigger_step("S01", True).kind, "step_complete")
+
+    def test_unknown_controller_step_is_rejected(self):
+        fsm = SOPStateMachine(self.steps, dwell_frames=1)
+        event = fsm.trigger_step("S99", tightening_ok=True)
+        self.assertEqual(event.kind, "unknown_step")
+        self.assertEqual(fsm.current_index, 0)
+
     def test_waits_for_external_tightening_result(self):
         fsm = SOPStateMachine(self.steps, dwell_frames=1)
         event = fsm.update((0.1, 0.1), tightening_ok=None)

@@ -1,0 +1,29 @@
+{
+  "generated_for": "2026.8.11宁波零件监测落地部署第二个模型",
+  "models": [
+    {
+      "role": "primary_high_accuracy",
+      "file": "yolov8s_best.pt",
+      "bytes": 22545379,
+      "sha256": "43bd77c5cb5acfa1131d6e901d721f64136410baca8928e4b60f2eb9bd2e3feb",
+      "clean_mAP50": 0.9950,
+      "clean_mAP50_95": 0.9576,
+      "metric_source": "leakage_analysis/comparison_clean_vs_leaky.csv"
+    },
+    {
+      "role": "secondary_independent_qc",
+      "file": "fastener_yolo_best.pt",
+      "bytes": 5763119,
+      "sha256": "0d1c62d80d2c9bda1ffc32d4633b6af40cfd8d8a977156bae2203580724574a0",
+      "clean_mAP50": 0.9950,
+      "clean_mAP50_95": 0.9257,
+      "metric_source": "leakage_analysis/comparison_clean_vs_leaky.csv"
+    }
+  ],
+  "class_names": ["2L", "8L", "8R", "Small", "XL", "XR", "XL2", "XR2", "Nut", "Small nut", "Big nut", "Inverted nut"],
+  "limitations": [
+    "No tool_tip or screwdriver_tip class is present in either checkpoint.",
+    "Published metrics are not Ningbo station acceptance metrics.",
+    "Ningbo field data must be collected, group-split, trained and accepted before automatic release."
+  ]
+}

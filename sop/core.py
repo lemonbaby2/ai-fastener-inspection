@@ -13,6 +13,11 @@ class StepROI:
     step_id: str
     rect: tuple[float, float, float, float]
     label: str = ""
+    pset_id: str = ""
+    torque_min_nm: float | None = None
+    torque_max_nm: float | None = None
+    angle_min_deg: float | None = None
+    angle_max_deg: float | None = None
 
     def __post_init__(self):
         x1, y1, x2, y2 = self.rect
@@ -20,6 +25,10 @@ class StepROI:
             raise ValueError(
                 f"ROI {self.step_id!r} must be normalized [x1,y1,x2,y2]: {self.rect}"
             )
+        if self.torque_min_nm is not None and self.torque_max_nm is not None and self.torque_min_nm > self.torque_max_nm:
+            raise ValueError(f"ROI {self.step_id!r} torque minimum exceeds maximum")
+        if self.angle_min_deg is not None and self.angle_max_deg is not None and self.angle_min_deg > self.angle_max_deg:
+            raise ValueError(f"ROI {self.step_id!r} angle minimum exceeds maximum")
 
     def contains(self, point: tuple[float, float]) -> bool:
         x, y = point
@@ -45,6 +54,10 @@ class SOPDefinition:
     normal_fastener_classes: tuple[str, ...] = ("Nut",)
     defect_classes: tuple[str, ...] = ("Small nut", "Big nut", "Inverted nut")
     expected_fasteners: int = 0
+    line_id: str = ""
+    product_model: str = ""
+    recipe_id: str = ""
+    sop_version: str = ""
 
     @classmethod
     def load(cls, path: str | Path) -> "SOPDefinition":
@@ -54,6 +67,11 @@ class SOPDefinition:
                 step_id=str(item["id"]),
                 label=str(item.get("label", item["id"])),
                 rect=tuple(float(value) for value in item["rect"]),
+                pset_id=str(item.get("pset_id", "")),
+                torque_min_nm=(float(item["torque_min_nm"]) if item.get("torque_min_nm") is not None else None),
+                torque_max_nm=(float(item["torque_max_nm"]) if item.get("torque_max_nm") is not None else None),
+                angle_min_deg=(float(item["angle_min_deg"]) if item.get("angle_min_deg") is not None else None),
+                angle_max_deg=(float(item["angle_max_deg"]) if item.get("angle_max_deg") is not None else None),
             )
             for item in config["steps"]
         )
@@ -62,6 +80,9 @@ class SOPDefinition:
         ids = [step.step_id for step in steps]
         if len(set(ids)) != len(ids):
             raise ValueError(f"SOP step IDs must be unique: {ids}")
+        expected_fasteners = int(config.get("expected_fasteners", 0))
+        if expected_fasteners < 0:
+            raise ValueError("expected_fasteners cannot be negative")
         return cls(
             station_id=str(config.get("station_id", "JETSON-01")),
             operation_id=str(config.get("operation_id", "FASTENER-SOP")),
@@ -71,7 +92,11 @@ class SOPDefinition:
             defect_classes=tuple(
                 config.get("defect_classes", ["Small nut", "Big nut", "Inverted nut"])
             ),
-            expected_fasteners=int(config.get("expected_fasteners", 0)),
+            expected_fasteners=expected_fasteners,
+            line_id=str(config.get("line_id", "")),
+            product_model=str(config.get("product_model", "")),
+            recipe_id=str(config.get("recipe_id", "")),
+            sop_version=str(config.get("sop_version", "")),
         )
 
 
@@ -171,6 +196,18 @@ class SOPStateMachine:
                 None,
                 self.expected_step.step_id if self.expected_step else None,
                 "Input is outside every SOP ROI",
+            )
+        return self._evaluate(roi, tightening_ok)
+
+    def trigger_step(self, step_id: str, tightening_ok: bool = True) -> SOPEvent:
+        """Evaluate a step ID reported by a tightening controller or PLC."""
+        roi = next((step for step in self.steps if step.step_id == step_id), None)
+        if roi is None:
+            return SOPEvent(
+                "unknown_step",
+                step_id or None,
+                self.expected_step.step_id if self.expected_step else None,
+                f"Unknown controller step: {step_id!r}",
             )
         return self._evaluate(roi, tightening_ok)
 
