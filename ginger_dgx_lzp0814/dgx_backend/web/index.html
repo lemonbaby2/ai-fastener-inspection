@@ -1,0 +1,335 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ginger Lab · 双 Ginger 多模态教学与运维</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+    <link rel="stylesheet" href="/static/styles.css?v=20260812-v12-white-jetson203">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand" aria-label="Ginger DGX">
+        <span class="brand-mark">G</span>
+        <span><strong>Ginger Lab</strong><small>机器人教学 · 多模态模型 · 双 Ginger / MAC 身份</small></span>
+      </div>
+
+      <div class="device-section">
+        <div class="device-heading"><span>设备切换</span><button id="refreshDeviceList" class="device-refresh" title="刷新设备" aria-label="刷新设备"><i data-lucide="refresh-cw"></i></button></div>
+        <div class="device-list" id="deviceList"><div class="device-empty">等待设备清单…</div></div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="工作区">
+        <span class="nav-section">设备预处理</span>
+        <button class="active" data-view="overview"><i data-lucide="activity"></i><span>快速测试</span></button>
+        <button data-view="status"><i data-lucide="shield-check"></i><span>状态查看</span></button>
+        <button data-view="fleet"><i data-lucide="cable"></i><span>连接适配</span></button>
+        <span class="nav-section">核心任务流</span>
+        <button data-view="drive"><i data-lucide="move"></i><span>底盘控制</span></button>
+        <button data-view="course"><i data-lucide="clipboard-list"></i><span>任务管理</span></button>
+        <button data-view="upper"><i data-lucide="gamepad-2"></i><span>任务执行</span></button>
+        <span class="nav-section">智能化配置</span>
+        <button data-view="ai"><i data-lucide="audio-waveform"></i><span>技能配置</span></button>
+        <button data-view="reports"><i data-lucide="bar-chart-3"></i><span>模型报告</span></button>
+        <span class="nav-section">扩展与管理</span>
+        <button data-view="roles"><i data-lucide="graduation-cap"></i><span>应用管理</span></button>
+        <button data-view="fleet"><i data-lucide="server"></i><span>日志审计</span></button>
+        <span class="nav-section">系统底层</span>
+        <button data-view="fleet"><i data-lucide="settings"></i><span>系统设置</span></button>
+        <button data-view="original"><i data-lucide="panels-top-left"></i><span>关于工作台</span></button>
+      </nav>
+
+      <footer class="sidebar-foot">
+        <span class="connection" id="connectionState"><i></i><span>连接中</span></span>
+        <time id="clock">--:--:--</time>
+      </footer>
+    </aside>
+
+    <div class="workspace">
+      <header class="workbar">
+        <div class="device-current" id="deviceCurrent">
+          <span class="device-current-name" id="deviceCurrentName">未选择设备</span>
+          <span class="device-current-state" id="deviceCurrentState">等待设备清单</span>
+        </div>
+        <div class="top-state">
+          <span class="runtime-badge locked" id="runtimeBadge"><i data-lucide="lock"></i><span>控制锁定</span></span>
+          <button class="role-session" id="openRoleLogin" title="切换教学角色"><i data-lucide="user-round"></i><span id="roleSessionLabel">访客</span></button>
+          <button class="icon-button" id="openArmDialog" title="解锁控制" aria-label="解锁控制"><i data-lucide="key-round"></i></button>
+          <button class="estop" id="estopButton"><i data-lucide="octagon"></i><span>急停</span></button>
+        </div>
+      </header>
+
+  <main>
+    <section class="view active" id="view-overview">
+      <div class="metric-strip">
+        <div><span>控制链路</span><strong id="linkLatency">--</strong><small id="activeLink">未连接</small></div>
+        <div><span>状态桥</span><strong id="bridgeRate">--</strong><small id="bridgeAge">等待数据</small></div>
+        <div><span>最近障碍</span><strong id="nearestObstacle">--</strong><small id="safetySummary">安全门未知</small></div>
+        <div><span>关节回读</span><strong id="jointCount">--</strong><small id="jointAge">等待数据</small></div>
+        <div><span>DGX 服务</span><strong id="serviceCount">--</strong><small>本机推理</small></div>
+      </div>
+      <div class="edge-runtime-strip" id="edgeRuntimeStrip" aria-live="polite">
+        <span class="data-chip">EDGE STATUS</span><strong id="edgeRuntimeLabel">当前设备边缘链路待检查</strong>
+        <span id="edgeVoiceState">语音路由待检查</span><span id="edgeSlamState">LiDAR 安全输入待检查</span>
+          <span class="edge-note">实时数据以状态桥年龄和来源话题为准</span>
+      </div>
+
+      <div class="overview-grid">
+        <section class="panel camera-panel">
+          <div class="panel-head"><div><h1>实时视觉</h1><span id="cameraStatus">等待相机</span></div><span class="data-chip" id="cameraFps">-- FPS</span></div>
+          <div class="camera-stage">
+            <img id="cameraFrame" alt="Ginger 实时相机">
+            <canvas id="detectionCanvas" width="640" height="480" aria-label="目标识别框"></canvas>
+            <div class="empty-state" id="cameraEmpty"><i data-lucide="camera-off"></i><span>相机链路离线</span></div>
+            <div class="camera-overlay"><span id="cameraName">前置 2D</span><span id="cameraBytes">--</span></div>
+          </div>
+          <div class="source-tabs" id="cameraSources">
+            <button class="active" data-camera="front">前置</button><button data-camera="sence">场景</button><button data-camera="rgb">3D RGB</button><button data-camera="depth">深度</button><button data-camera="ir">IR</button><button data-camera="back">后置</button>
+          </div>
+          <div class="camera-tools">
+            <button id="takePhoto" title="拍照"><i data-lucide="camera"></i><span>拍照</span></button>
+            <button id="toggleVideo" title="开始录像"><i data-lucide="video"></i><span>录像</span></button>
+            <button id="snapshotAll" class="secondary" title="四路同步采集"><i data-lucide="images"></i><span>四路采集</span></button>
+            <label class="toggle-row compact-toggle"><span>YOLO</span><input id="visionToggle" type="checkbox" role="switch" checked></label>
+            <select id="visionConfidence" class="vision-confidence" title="目标检测召回挡位" aria-label="目标检测召回挡位"><option value="0.15">高召回</option><option value="0.18" selected>均衡</option><option value="0.30">高精度</option></select>
+            <span class="data-chip" id="visionLatency">-- ms</span>
+          </div>
+          <div class="detection-list" id="detectionList"><span>等待识别结果</span></div>
+          <div class="action-result" id="mediaResult">DGX 媒体存储就绪</div>
+        </section>
+
+        <section class="panel lidar-panel">
+          <div class="panel-head"><div><h1>激光雷达</h1><span id="lidarStatus">等待扫描</span></div><span class="data-chip" id="lidarPoints">0 点</span></div>
+          <canvas id="lidarCanvas" width="640" height="420" aria-label="实时激光雷达点云"></canvas>
+          <div class="pointcloud-meta" id="pointcloudMeta">点云坐标等待中</div>
+          <div class="sector-grid" id="sectorGrid"></div>
+        </section>
+
+        <section class="panel drive-compact">
+          <div class="panel-head"><div><h1>快速控制</h1><span>脉冲模式</span></div><button class="icon-button small" data-action="stop" title="停止"><i data-lucide="square"></i></button></div>
+          <div class="gear-control compact" data-gear-group>
+            <button data-gear="0.08">低速</button><button class="active" data-gear="0.16">标准</button><button data-gear="0.28">快速</button>
+          </div>
+          <div class="dpad compact-dpad">
+            <button data-motion="rotate-left" title="左转"><i data-lucide="rotate-ccw"></i></button>
+            <button data-motion="forward" title="前进"><i data-lucide="arrow-up"></i></button>
+            <button data-motion="rotate-right" title="右转"><i data-lucide="rotate-cw"></i></button>
+            <button data-motion="left" title="左移"><i data-lucide="arrow-left"></i></button>
+            <button class="stop-key" data-action="stop" title="停止"><i data-lucide="square"></i></button>
+            <button data-motion="right" title="右移"><i data-lucide="arrow-right"></i></button>
+            <span></span><button data-motion="backward" title="后退"><i data-lucide="arrow-down"></i></button><span></span>
+          </div>
+          <div class="action-result" id="quickResult">控制已锁定</div>
+        </section>
+
+        <section class="panel service-panel">
+          <div class="panel-head"><div><h1>DGX 运行时</h1><span>GB10</span></div><span class="data-chip good">LOCAL</span></div>
+          <div id="serviceList" class="service-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-status">
+      <div class="section-title"><div><span>STUDENT STATUS FLOW</span><h1>学生必须掌握的状态查看</h1></div><span class="safety-pill" id="studentStatusBadge">按顺序核对</span></div>
+      <div class="status-learning-grid">
+        <section class="panel status-check-panel">
+          <div class="panel-head"><div><h1>PC 端连接流程</h1><span>选设备前先确认网络与对象</span></div><span class="data-chip">W01-W04</span></div>
+          <div class="learning-steps">
+            <div><strong>1</strong><span>打开 PC 教学平台，进入设备预处理 / 快速测试。</span></div>
+            <div><strong>2</strong><span>确认 PC 接入指定局域网或 RJ45 控制网。</span></div>
+            <div><strong>3</strong><span>选择对应 Jetson 或 Ginger 设备，核对设备名、编号和 IP。</span></div>
+            <div><strong>4</strong><span>等待状态桥建立，再查看机器人、安全、任务服务和控制权限状态。</span></div>
+          </div>
+        </section>
+        <section class="panel status-check-panel">
+          <div class="panel-head"><div><h1>安全边界四层控制</h1><span>真实动作前必须全部看懂</span></div><span class="data-chip warn">Safety Gate</span></div>
+          <table class="learning-table">
+            <thead><tr><th>安全层级</th><th>控制内容</th><th>学生要看哪里</th><th>异常处理</th></tr></thead>
+            <tbody>
+              <tr><td>物理边界</td><td>人员与机器人安全距离</td><td>现场观察、急停、雷达方向门</td><td>先停止，清空区域</td></tr>
+              <tr><td>设备边界</td><td>机器人健康、电量、关节告警、心跳</td><td>顶部状态、设备在线表、关节回读</td><td>不发动作，记录异常</td></tr>
+              <tr><td>权限边界</td><td>谁能操作什么功能</td><td>角色、控制锁、任务授权</td><td>只允许观察/采集</td></tr>
+              <tr><td>动作边界</td><td>动作模板、限速、限位、任务范围</td><td>任务执行页、审计日志</td><td>拒绝越权动作</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="panel status-check-panel wide">
+          <div class="panel-head"><div><h1>课堂验收核对表</h1><span>老师可以按这张表提问和打分</span></div><span class="data-chip good">Checklist</span></div>
+          <div class="student-status-cards" id="studentStatusCards"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-drive">
+      <div class="section-title"><div><span>BASE CONTROL</span><h1>底盘与速度挡位</h1></div><span class="safety-pill" id="driveSafety">安全门未知</span></div>
+      <div class="control-grid">
+        <section class="panel drive-main">
+          <div class="panel-head"><div><h1>全向底盘</h1><span id="driveMode">标准挡 · 0.16 m/s</span></div><button class="danger-button" data-action="stop"><i data-lucide="square"></i>停止</button></div>
+          <div class="gear-control large" data-gear-group>
+            <button data-gear="0.08"><strong>1</strong><span>低速</span><small>0.08 m/s</small></button>
+            <button class="active" data-gear="0.16"><strong>2</strong><span>标准</span><small>0.16 m/s</small></button>
+            <button data-gear="0.28"><strong>3</strong><span>快速</span><small>0.28 m/s</small></button>
+          </div>
+          <div class="drive-layout">
+            <div class="dpad large-dpad">
+              <button data-motion="rotate-left" title="左转"><i data-lucide="rotate-ccw"></i></button>
+              <button data-motion="forward" title="前进"><i data-lucide="arrow-up"></i></button>
+              <button data-motion="rotate-right" title="右转"><i data-lucide="rotate-cw"></i></button>
+              <button data-motion="left" title="左移"><i data-lucide="arrow-left"></i></button>
+              <button class="stop-key" data-action="stop" title="停止"><i data-lucide="square"></i></button>
+              <button data-motion="right" title="右移"><i data-lucide="arrow-right"></i></button>
+              <span></span><button data-motion="backward" title="后退"><i data-lucide="arrow-down"></i></button><span></span>
+            </div>
+            <div class="tuning">
+              <label><span>线速度</span><output id="speedOutput">0.16 m/s</output><input id="speedSlider" type="range" min="0.05" max="0.35" step="0.01" value="0.16"></label>
+              <label><span>角速度</span><output id="angularOutput">0.35 rad/s</output><input id="angularSlider" type="range" min="0.10" max="0.70" step="0.05" value="0.35"></label>
+              <label><span>脉冲时长</span><output id="durationOutput">0.35 s</output><input id="durationSlider" type="range" min="0.10" max="1.00" step="0.05" value="0.35"></label>
+              <label class="toggle-row"><span>本地遥控</span><input id="teleopToggle" type="checkbox" role="switch"></label>
+            </div>
+          </div>
+          <div class="action-result" id="driveResult">等待命令</div>
+        </section>
+        <section class="panel safety-panel">
+          <div class="panel-head"><div><h1>方向安全门</h1><span>雷达 + 超声</span></div></div>
+          <div class="direction-gates" id="directionGates"></div>
+          <canvas id="driveLidarCanvas" width="520" height="340" aria-label="底盘方向雷达"></canvas>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-upper">
+      <div class="section-title"><div><span>JOINT CONTROL</span><h1>上半身与 31 关节回读</h1></div><span class="safety-pill" id="jointFreshness">回读未知</span></div>
+      <div class="upper-grid">
+        <section class="panel upper-controls">
+          <div class="control-block"><h2>头部</h2><label><span>Yaw 绝对角度</span><output id="headYawOutput">0°</output><input id="headYaw" type="range" min="-60" max="60" step="1" value="0"></label><button id="sendHeadYaw"><i data-lucide="move-horizontal"></i>发送角度</button></div>
+          <div class="control-block"><h2>双手</h2><div class="button-matrix"><button data-hand="left" data-pose="close">左手抓握</button><button data-hand="left" data-pose="restore" class="secondary">左手张开</button><button data-hand="right" data-pose="close">右手抓握</button><button data-hand="right" data-pose="restore" class="secondary">右手张开</button></div></div>
+          <div class="control-block"><h2>手臂 / 手腕</h2><div class="button-matrix"><button data-arm="left" data-joint="elbow_pitch" data-pose="bend">左肘弯曲</button><button data-arm="left" data-joint="elbow_pitch" data-pose="restore" class="secondary">左肘恢复</button><button data-arm="right" data-joint="wrist_yaw" data-pose="bend">右腕摆动</button><button data-arm="right" data-joint="wrist_yaw" data-pose="restore" class="secondary">右腕恢复</button></div></div>
+          <button id="resetHome" class="wide secondary"><i data-lucide="house"></i>恢复上半身 Home</button>
+          <div class="action-result" id="upperResult">等待命令</div>
+        </section>
+        <section class="panel joint-panel">
+          <div class="panel-head"><div><h1>实时关节角</h1><span>弧度 / 角度 / 速度 / 力矩</span></div><input id="jointFilter" type="search" placeholder="筛选关节"></div>
+          <div class="joint-table-wrap"><table><thead><tr><th>关节</th><th>rad</th><th>角度</th><th>速度</th><th>力矩</th><th>位置</th></tr></thead><tbody id="jointRows"><tr><td colspan="6" class="table-empty">等待关节状态桥</td></tr></tbody></table></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-ai">
+        <div class="section-title"><div><span>VOICE & LANGUAGE CONTROL</span><h1>蒸馏模型与语音控制</h1><small id="modelManifestSummary">正在读取 Jetson 8GB 模型预算</small></div><span class="safety-pill" id="modelStatus">模型检测中</span></div>
+      <div class="ai-grid">
+        <section class="panel command-panel">
+          <div class="panel-head"><div><h1>自然语言控制</h1><span>Task Orchestrator + 安全仲裁</span></div><span class="data-chip" id="taskState">DRY-RUN</span></div>
+          <div class="command-settings"><select id="commandPreset" aria-label="24条基础命令"><option value="">选择基础命令</option></select><label class="toggle-row compact-toggle"><span>申请执行</span><input id="executeToggle" type="checkbox" role="switch"></label></div>
+          <textarea id="commandText" rows="4" placeholder="输入机器人命令"></textarea>
+          <div class="command-examples"><button>停止</button><button>向左转</button><button>直行1米</button><button>同我握手</button><button>detect person</button></div>
+          <div class="button-row"><button id="sendCommand"><i data-lucide="send"></i>提交任务</button><button id="confirmTask" class="confirm-task" hidden><i data-lucide="check"></i>确认执行</button><button id="cancelTask" class="secondary" hidden><i data-lucide="x"></i>取消</button><button id="speakResult" class="icon-button" title="朗读结果" aria-label="朗读结果"><i data-lucide="volume-2"></i></button></div>
+          <pre class="model-result" id="commandResult">等待命令</pre>
+        </section>
+        <section class="panel voice-panel">
+          <div class="panel-head"><div><h1>SenseVoice / Whisper</h1><span>DGX 本机转写</span></div><span class="data-chip" id="micState">READY</span></div>
+          <div class="voice-stage"><button class="record-button" id="recordButton" title="开始或停止录音"><i data-lucide="mic"></i></button><div><strong id="recordState">点击录音</strong><span id="recordTimer">00:00</span></div></div>
+          <label class="file-control"><i data-lucide="file-audio"></i><span>选择音频文件</span><input id="audioFile" type="file" accept="audio/*"></label>
+          <pre class="model-result" id="voiceResult">等待语音</pre>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-course">
+      <div class="section-title"><div><span>INDUSTRIAL & RESEARCH TRAINING</span><h1>具身智能二次开发实训</h1></div><div class="course-heading-actions"><select id="courseTrack" aria-label="课程轨道"><option value="industrial20">20 周工业实训</option><option value="research52">52 周科研进阶 · 780 h</option></select><span class="safety-pill" id="courseProgress">0/20 周</span></div></div>
+      <div class="course-layout">
+        <section class="panel course-index-panel">
+          <div class="panel-head"><div><h1>课程路径</h1><span>基础工程到科研前沿</span></div></div>
+          <div class="course-week-list" id="courseWeeks"></div>
+        </section>
+        <section class="panel course-detail-panel">
+          <div class="course-detail" id="courseDetail"><div class="table-empty">正在加载课程</div></div>
+          <div class="course-actions"><label><input id="weekComplete" type="checkbox"> 本周验收完成</label><button id="previousWeek" class="secondary"><i data-lucide="chevron-left"></i>上一周</button><button id="nextWeek"><i data-lucide="chevron-right"></i>下一周</button></div>
+        </section>
+        <section class="panel idea-panel">
+          <div class="panel-head"><div><h1>学生二次开发 Idea</h1><span>问题、传感器、安全与里程碑</span></div><span class="data-chip">IDEA LAB</span></div>
+          <form id="ideaForm" class="idea-form">
+            <input name="student_id" maxlength="80" placeholder="学号或小组" required>
+            <input name="title" maxlength="160" placeholder="Idea 名称" required>
+            <textarea name="problem" rows="3" maxlength="1200" placeholder="要解决的真实问题" required></textarea>
+            <textarea name="sensors" rows="2" maxlength="500" placeholder="计划使用的传感器和数据"></textarea>
+            <textarea name="safety" rows="2" maxlength="1000" placeholder="安全边界和拒绝条件"></textarea>
+            <textarea name="milestone" rows="2" maxlength="1000" placeholder="四周里程碑与验收指标"></textarea>
+            <button type="submit"><i data-lucide="save"></i>提交 Idea</button>
+          </form>
+          <div class="action-result" id="ideaResult">等待提交</div>
+        </section>
+      </div>
+    </section>
+    <section class="view" id="view-roles">
+      <div class="section-title"><div><span>TEACHING PLATFORM</span><h1>老师 / 学生 / 开发者一体化入口</h1></div><span class="safety-pill good" id="roleMode">本地开放体验</span></div>
+      <div class="role-grid">
+        <section class="panel role-card teacher"><div class="panel-head"><div><h1>老师端</h1><span>课件下发、任务发布、评分与课堂数据</span></div><i data-lucide="presentation"></i></div><div class="role-actions"><button data-role-pick="teacher">进入老师视图</button><button class="secondary" id="teacherMaterialShortcut">课件发布</button></div><ul><li>发布每周 PPT、实操手册和验收清单</li><li>查看学生二次编程提交与机器人执行日志</li><li>按班级导出课堂签到、测验和成绩</li></ul></section>
+        <section class="panel role-card student"><div class="panel-head"><div><h1>学生端</h1><span>循序渐进实训、Python 调库、成果回传</span></div><i data-lucide="code-2"></i></div><div class="role-actions"><button data-role-pick="student">进入学生视图</button><button class="secondary" id="studentTaskShortcut">打开实训任务</button></div><ul><li>按周进入机器人动作、语音、视觉与 VLM 课程</li><li>用顶层 Python 调用底层安全动作库</li><li>上传编译结果、截图、视频和实验报告</li></ul></section>
+        <section class="panel role-card developer"><div class="panel-head"><div><h1>开发者端</h1><span>设备适配、模型服务、雷达诊断与部署日志</span></div><i data-lucide="terminal"></i></div><div class="role-actions"><button data-role-pick="developer">进入开发者视图</button><button class="secondary" id="developerLogShortcut">链路诊断</button></div><ul><li>维护 DGX、Ginger、Jetson 与六台设备容器</li><li>检查 LiDAR 安全输入、相机、YOLO、SenseVoice 与 VLM 服务</li><li>只在安全仲裁通过后允许真实动作</li></ul></section>
+      </div>
+      <div class="diagnostic-grid">
+        <section class="panel"><div class="panel-head"><div><h1>RPLIDAR 安全输入真实性诊断</h1><span id="lidarTruthSubtitle">等待 DGX 快照</span></div><span class="data-chip" id="lidarSourceKind">unknown</span></div><div class="truth-summary" id="lidarTruthSummary"></div><div class="check-list" id="lidarCheckList"></div><pre class="model-result" id="lidarProbeCommands">等待诊断命令</pre></section>
+        <section class="panel"><div class="panel-head"><div><h1>学校服务器接口</h1><span>数据库不直接暴露给 Windows 客户端</span></div><span class="data-chip" id="schoolAdapterState">adapter</span></div><div class="school-flow"><span>Qt App</span><i data-lucide="arrow-right"></i><span>DGX API</span><i data-lucide="arrow-right"></i><span>学校适配器</span><i data-lucide="arrow-right"></i><span>学校服务器</span></div><div class="truth-summary" id="schoolIntegrationSummary"></div><div class="check-list" id="schoolEndpointList"></div></section>
+      </div>
+    </section>
+
+    <section class="view" id="view-reports">
+      <div class="section-title"><div><span>MODEL EVIDENCE · V10</span><h1>模型精度、压缩与链路实测报告</h1></div><span class="safety-pill warn" id="reportEvidenceBadge">证据分级</span></div>
+      <div class="report-layout">
+        <section class="panel report-panel">
+          <div class="panel-head"><div><h1>V10 模型与双机器人链路实测报告</h1><span>严格区分「已实测 / 历史小样本 / 仅发现文件 / 未部署」</span></div><a class="external-link" href="/static/reports/Ginger_V10_模型与链路实测报告.html" target="_blank" rel="noopener"><i data-lucide="external-link"></i>独立打开</a></div>
+          <div class="report-frame-wrap"><iframe id="reportFrame" src="/static/reports/Ginger_V10_模型与链路实测报告.html" title="V10 模型实测报告"></iframe></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-fleet">
+      <div class="section-title"><div><span>FLEET & AUDIT</span><h1>六机管理与任务日志</h1></div><button id="refreshFleet" class="external-link"><i data-lucide="refresh-cw"></i>刷新</button></div>
+      <div class="fleet-grid" id="fleetGrid"></div>
+      <div class="ops-grid">
+        <section class="panel"><div class="panel-head"><div><h1>任务状态机</h1><span>最近 100 条</span></div></div><div class="ops-log" id="taskLog"></div></section>
+        <section class="panel"><div class="panel-head"><div><h1>安全审计</h1><span>动作、拒绝、模型与采集</span></div></div><div class="ops-log" id="auditLog"></div></section>
+      </div>
+    </section>
+
+    <section class="view original-view" id="view-original">
+      <div class="section-title"><div><span>ORIGINAL GINGER V32</span><h1>原版控制台</h1></div><a href="/original/" target="_blank" class="external-link"><i data-lucide="external-link"></i>独立打开</a></div>
+      <div class="original-frame-wrap"><iframe id="originalFrame" src="/original/" title="Ginger 原版 v32 控制台"></iframe></div>
+    </section>
+  </main>
+    </div>
+  </div>
+
+  <dialog id="armDialog">
+    <form method="dialog" id="armForm">
+      <div class="dialog-head"><div><span>SAFETY INTERLOCK</span><h1>解锁机器人控制</h1></div><button value="cancel" class="icon-button" aria-label="关闭"><i data-lucide="x"></i></button></div>
+      <label class="safety-check"><input name="physical_estop_ready" type="checkbox"><span><strong>急停可用</strong><small>现场人员可立即触达物理急停</small></span></label>
+      <label class="safety-check"><input name="area_clear" type="checkbox"><span><strong>区域清空</strong><small>机器人运动范围内无人和障碍物</small></span></label>
+      <label class="safety-check"><input name="operator_present" type="checkbox"><span><strong>现场值守</strong><small>操作期间保持人工观察</small></span></label>
+      <label class="confirm-field"><span>确认短语</span><input name="confirmation" autocomplete="off" placeholder="现场安全已确认"></label>
+      <label class="confirm-field"><span>解锁时长</span><select name="ttl_s"><option value="120">2 分钟</option><option value="300" selected>5 分钟</option><option value="600">10 分钟</option></select></label>
+      <div class="dialog-error" id="armError"></div>
+      <div class="dialog-actions"><button value="cancel" class="secondary">取消</button><button type="submit" value="default"><i data-lucide="key-round"></i>确认解锁</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="roleLoginDialog">
+    <form method="dialog" id="roleLoginForm">
+      <div class="dialog-head"><div><span>TEACHING SESSION</span><h1>选择使用角色</h1></div><button value="cancel" class="icon-button" aria-label="关闭"><i data-lucide="x"></i></button></div>
+      <label class="confirm-field"><span>显示名称</span><input name="display_name" autocomplete="off" placeholder="教师姓名 / 学号 / 开发者" required></label>
+      <div class="role-choice-grid">
+        <button type="button" data-login-role="teacher"><i data-lucide="presentation"></i><strong>教师端</strong><small>发布课件、任务与评分</small></button>
+        <button type="button" data-login-role="student"><i data-lucide="book-open-check"></i><strong>学生端</strong><small>实训、编程与成果提交</small></button>
+        <button type="button" data-login-role="developer"><i data-lucide="wrench"></i><strong>开发者端</strong><small>链路、模型与部署诊断</small></button>
+      </div>
+      <div class="dialog-error" id="roleLoginError"></div>
+      <div class="dialog-actions"><button value="cancel" class="secondary">稍后选择</button><button type="button" id="roleLogout" class="secondary">退出当前角色</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script src="/static/vendor/lucide.min.js?v=1.26.0"></script>
+  <script src="/static/app.js?v=20260810-v11-status"></script>
+</body>
+</html>

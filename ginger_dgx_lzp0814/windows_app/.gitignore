@@ -1,0 +1,44 @@
+# CMake build outputs
+build/
+CMakeCache.txt
+CMakeFiles/
+Makefile
+cmake_install.cmake
+
+# Compiler intermediates and binaries
+*.o
+*.a
+*.so
+*.out
+DGX_Platform_Console
+
+# Qt 特定文件
+*.stash
+*.moc
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+
+# 编辑器与系统临时文件
+.vscode/
+.idea/
+*~
+.DS_Store
+
+# Local secrets and credentials
+.env
+.env.*
+.codex/
+auth.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Local databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3

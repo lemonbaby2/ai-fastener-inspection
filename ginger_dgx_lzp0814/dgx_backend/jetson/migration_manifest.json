@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-08-05",
+  "source": {"host": "DGX Spark", "ip": "192.168.1.217", "os": "Ubuntu 24.04", "cuda": "13.3"},
+  "target": {"host": "nvidia-desktop", "last_wifi_ip": "192.168.1.87", "usb_ipv4": "192.168.55.1", "usb_ipv6": "fe80::3cc7:e7ff:fe79:f387%24", "l4t": "R36.4.3", "memory_gib_previous_inventory": 15.3, "ssh_host_key_suffix": "RDZCe2uY"},
+  "other_detected_device": {"ip": "192.168.1.110", "memory_gib_observed": 7.4, "note": "Different SSH host key; source uploaded to an isolated new directory, no service started."},
+  "policy": "Transfer source, configuration and portable model formats. Rebuild GPU engines on Jetson; never copy DGX CUDA engines or driver layers.",
+  "services": [
+    {"name": "dashboard", "dgx": "systemd user service", "jetson": "local/ginger-edge-dashboard:2026-08", "precision": "n/a", "status": "target_auth_pending"},
+    {"name": "yolo", "dgx": "local/yolov5-web:2026-07", "jetson": "YOLOv5n/YOLO11n TensorRT", "precision": "FP16 then calibrated INT8", "status": "portable_onnx_identified_not_built"},
+    {"name": "asr", "dgx": "local/ginger-sensevoice-runtime:2026-07-fixed", "jetson": "SenseVoice Small", "precision": "FP16/INT8 on demand", "status": "model_identified_not_transferred"},
+    {"name": "command_llm", "dgx": "Qwen2.5-3B safetensors", "jetson": "Qwen2.5-0.5B/1.5B GGUF", "precision": "Q4_K_M", "status": "student_model_required"},
+    {"name": "3dgs_4dgs", "dgx": "training and rendering", "jetson": "capture and preview", "precision": "n/a", "status": "split_execution_only"}
+  ],
+  "blocked_by": ["16GB Jetson Wi-Fi offline", "USB SSH requires one interactive password login to install the PC public key", "persistent Wi-Fi host route may require one interactive sudo", "Ginger state bridge currently offline/stale"]
+}

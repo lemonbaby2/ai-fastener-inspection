@@ -1,0 +1,17 @@
+{
+  "device": "Jetson Orin Nano 16GB",
+  "memory_budget_gb": 13.5,
+  "models": {
+    "yolo": {"recommended": "YOLO11n or YOLOv8n", "runtime": "TensorRT", "precision": "FP16 then calibrated INT8", "input": 640},
+    "asr": {"recommended": "SenseVoice Small", "runtime": "ONNX Runtime/TensorRT", "precision": "FP16 or INT8"},
+    "command_llm": {"recommended": "Qwen2.5-0.5B/1.5B Instruct", "runtime": "llama.cpp or TensorRT-LLM", "precision": "4-bit", "context": 4096},
+    "reconstruction": {"recommended": "capture and preview only", "training": "DGX Spark"}
+  },
+  "distillation": {
+    "initially_required": false,
+    "start_after_reviewed_samples": 10000,
+    "teacher": "DGX Spark model",
+    "student": "0.5B-1.5B intent/VLM model",
+    "must_preserve": ["stop priority", "safety refusal", "structured JSON schema", "multilingual command IDs"]
+  }
+}

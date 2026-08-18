@@ -1,0 +1,53 @@
+name: ginger-jetson-edge
+services:
+  dashboard:
+    build:
+      context: ..
+      dockerfile: jetson/Dockerfile.dashboard
+      args:
+        EDGE_BASE_IMAGE: ${EDGE_BASE_IMAGE:-ros:humble-ros-base-jammy}
+    image: local/ginger-edge-dashboard:${EDGE_TAG:-2026-08}
+    container_name: ginger-edge-dashboard
+    restart: unless-stopped
+    init: true
+    network_mode: host
+    environment:
+      GINGER_DGX_CONFIG: /config/config.json
+      GINGER_MEDIA_ROOT: /data
+      GINGER_TASK_AUDIT: /data/logs/tasks.jsonl
+      GINGER_AUDIT_LOG: /data/logs/events.jsonl
+    volumes:
+      - ${EDGE_DATA_ROOT:-/data/ginger-edge}:/data
+      - ./config.jetson.json:/config/config.json:ro
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 512
+    mem_limit: ${DASHBOARD_MEM_LIMIT:-1g}
+
+  yolo-edge:
+    image: local/ginger-yolo-edge:${JETSON_L4T_TAG:-r36.4}
+    container_name: ginger-edge-yolo
+    profiles: [ai]
+    restart: unless-stopped
+    runtime: nvidia
+    network_mode: host
+    volumes:
+      - ${EDGE_MODEL_ROOT:-/data/ginger-edge/models}:/models:ro
+    environment:
+      YOLO_ENGINE: /models/yolo/best.engine
+      YOLO_PORT: 7861
+    mem_limit: ${YOLO_MEM_LIMIT:-3g}
+
+  asr-edge:
+    image: local/ginger-sensevoice-edge:${JETSON_L4T_TAG:-r36.4}
+    container_name: ginger-edge-asr
+    profiles: [ai]
+    restart: unless-stopped
+    runtime: nvidia
+    network_mode: host
+    volumes:
+      - ${EDGE_MODEL_ROOT:-/data/ginger-edge/models}:/models:ro
+    environment:
+      ASR_MODEL: /models/asr/sensevoice-small-int8
+      ASR_PORT: 7860
+    mem_limit: ${ASR_MEM_LIMIT:-3g}

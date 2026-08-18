@@ -1,0 +1,26 @@
+navigation_map:
+  source: /codex_slam/map
+  role: safety_critical_2d_occupancy
+  update_hz: 5
+reconstruction:
+  engine: nerfstudio_splatfacto
+  mode: asynchronous
+  camera: rgb
+  keyframe_translation_m: 0.12
+  keyframe_rotation_deg: 7
+  minimum_frames: 30
+  target_frames: 800
+  max_frames: 2500
+  max_input_width: 1280
+  dynamic_mask:
+    source: yolo
+    classes: [person, chair, cup, laptop, tv, monitor]
+  publish_policy: latest_completed_only
+compression:
+  gaussian_pruning_opacity: 0.01
+  spherical_harmonics_degree: 2
+  quantization: fp16
+  web_format: compressed_ply
+research_4dgs:
+  enabled: false
+  reason: synchronized calibrated dynamic multi-view training data is not available

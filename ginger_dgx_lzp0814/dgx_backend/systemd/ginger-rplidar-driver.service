@@ -1,0 +1,19 @@
+[Unit]
+Description=Ginger RPLIDAR ROS1 driver
+After=network-online.target roscore.service
+Wants=network-online.target
+ConditionPathExists=/dev/ginger_rplidar
+
+[Service]
+Type=simple
+User=ginger
+Group=ginger
+SupplementaryGroups=dialout
+WorkingDirectory=/data/user/ginger/ginger_state_bridge
+EnvironmentFile=-/etc/default/ginger-rplidar
+ExecStart=/bin/bash /data/user/ginger/ginger_state_bridge/start_rplidar_driver.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

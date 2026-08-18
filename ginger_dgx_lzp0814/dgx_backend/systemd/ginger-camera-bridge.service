@@ -1,0 +1,24 @@
+[Unit]
+Description=Ginger low-latency camera bridge
+After=network-online.target roscore.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ginger
+Group=ginger
+WorkingDirectory=/data/user/ginger/camera_bridge_site
+ExecStart=/bin/bash /data/user/ginger/camera_bridge_site/start_camera_bridge.sh
+Restart=always
+RestartSec=2
+Environment=PYTHONUNBUFFERED=1
+Environment=CAMERA_BRIDGE_FPS=10
+Environment=CAMERA_BRIDGE_ROS_FPS=8
+Environment=CAMERA_BRIDGE_JPEG_QUALITY=82
+Environment=CAMERA_BRIDGE_WIFI_WIDTH=512
+Environment=CAMERA_BRIDGE_WIFI_QUALITY=68
+Environment=CAMERA_BRIDGE_3D_FALLBACK_RETRY_S=30
+Environment=CAMERA_BRIDGE_3D_SOURCE_STALE_S=2
+
+[Install]
+WantedBy=multi-user.target

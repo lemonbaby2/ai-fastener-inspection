@@ -1,0 +1,6 @@
+release/20260805-rplidar-jetson-v6/Ginger_DGX_OpenLab_RPLIDAR_Jetson_Complete_Source_20260805_v7.zip filter=lfs diff=lfs merge=lfs -text
+release/lzp0814/dgx_ginger.zip filter=lfs diff=lfs merge=lfs -text
+release/lzp0814/stage/dgx_ginger/packages/*.zip filter=lfs diff=lfs merge=lfs -text
+release/lzp0814/stage/dgx_ginger/packages/*.exe filter=lfs diff=lfs merge=lfs -text
+deliverables/lzp0814_20260819/*.zip filter=lfs diff=lfs merge=lfs -text
+deliverables/lzp0814_20260819/*.exe filter=lfs diff=lfs merge=lfs -text

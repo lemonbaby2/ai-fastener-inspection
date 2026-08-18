@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 5 章 · 数字音频采集与样本质量</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="topbar"><div class="inner"><div class="brand">GINGER ROBOT · 工程实训课程</div><nav><a href="index.html">课程目录</a><a href="ch08.html">24 条命令</a><a href="ch12.html">课程设计</a></nav></div></header>
+<main class="wrap">
+<header class="chapter-head"><div class="eyebrow">CH 05 · 语音与意图 · 3 学时</div><h1>数字音频采集与样本质量</h1><p>Ginger V10 机器人应用与二次编程工程实训</p></header>
+<section class="section"><h2>1. 学习目标</h2><ol><li>使用 App 录音入口采集可复现语音样本</li><li>理解采样率、通道、时长与信噪比</li><li>建立音频文件与元数据清单</li></ol></section>
+<section class="section"><h2>2. 核心原理</h2><p>语音链路先保证采集质量，再讨论识别模型。每条样本需要记录说话语言、设备、采样率、时长、场景噪声和哈希。原始音频与转写分开保存，便于复查错误来自采集还是识别。</p><div class="flow"><div><b>INPUT</b>设备与数据</div><div><b>PARSE</b>白名单解析</div><div><b>GATE</b>安全校验</div><div><b>EVIDENCE</b>反馈与审计</div></div></section>
+<section class="section"><h2>3. 接口与数据链路</h2><p class="api">App 录音控件、POST /api/audio/transcribe、审计事件 secondary_programming</p><p>实验记录至少包含时间、device_id、Endpoint、command_id、request_id、执行模式、响应状态和证据文件哈希。真实动作与 dry-run 必须清楚区分。</p></section>
+<section class="section"><h2>4. 工程实验</h2><ol><li>分别采集普通话、粤语和英文短命令</li><li>制造一条低音量和一条背景噪声样本</li><li>比较波形时长、文件大小与识别结果</li><li>生成包含 SHA256 的音频 manifest</li></ol></section>
+<section class="section"><h2>5. 编程实践</h2><pre class="code">from pathlib import Path
+import hashlib
+
+for wav in Path(&#x27;samples&#x27;).glob(&#x27;*.wav&#x27;):
+    digest = hashlib.sha256(wav.read_bytes()).hexdigest()
+    print(wav.name, wav.stat().st_size, digest)</pre><p class="small">示例仅展示课程调用结构；地址、超时和凭据应通过安全配置管理，不能硬编码秘密信息。</p></section>
+<section class="grid2"><div class="section safety"><h2>6. 安全边界</h2><p>音频中不得包含口令、个人敏感信息或未授权人员对话；采集前取得同意。</p></div><div class="section deliverable"><h2>7. 验收产物</h2><p>三语音频样本包、manifest、质量对比表与脱敏说明。</p></div></section>
+
+<section class="section"><h2>8. 随堂测验</h2><ol><li>为什么原始音频与转写要分开保存？</li><li>manifest 至少需要哪些字段？</li><li>低信噪比会造成哪些识别偏差？</li></ol></section>
+<section class="section"><h2>9. 课件制作提纲</h2><table><thead><tr><th>页次</th><th>标题</th><th>讲授重点</th></tr></thead><tbody><tr><td>1</td><td>问题与目标</td><td>场景、学习目标、预期证据</td></tr><tr><td>2-3</td><td>系统与原理</td><td>输入、解析、安全门、反馈链路</td></tr><tr><td>4</td><td>接口示例</td><td>请求字段、响应字段、错误处理</td></tr><tr><td>5-7</td><td>实验演示</td><td>准备、dry-run、执行或分析、回读</td></tr><tr><td>8</td><td>安全与异常</td><td>拒绝条件、停止策略、脱敏</td></tr><tr><td>9</td><td>验收</td><td>日志、表格、媒体与 SHA256</td></tr><tr><td>10</td><td>测验与复盘</td><td>三道问题和改进方向</td></tr></tbody></table></section>
+<footer class="chapter-footer"><a href="ch04.html">上一章</a><a href="index.html">返回目录</a><a href="ch06.html">下一章</a></footer>
+</main></body></html>

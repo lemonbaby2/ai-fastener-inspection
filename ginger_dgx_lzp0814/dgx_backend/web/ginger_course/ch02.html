@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 章 · 状态读取、Endpoint 与弱网诊断</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="topbar"><div class="inner"><div class="brand">GINGER ROBOT · 工程实训课程</div><nav><a href="index.html">课程目录</a><a href="ch08.html">24 条命令</a><a href="ch12.html">课程设计</a></nav></div></header>
+<main class="wrap">
+<header class="chapter-head"><div class="eyebrow">CH 02 · 基础与安全 · 3 学时</div><h1>状态读取、Endpoint 与弱网诊断</h1><p>Ginger V10 机器人应用与二次编程工程实训</p></header>
+<section class="section"><h2>1. 学习目标</h2><ol><li>理解服务器预设与平台 Endpoint 的选择链路</li><li>区分 offline、pending、degraded 与 ready</li><li>用请求 ID 串联 App、平台和设备侧日志</li></ol></section>
+<section class="section"><h2>2. 核心原理</h2><p>系统设置页保存设备预设，二次编程页根据当前 device_id 选择对应 Endpoint。ginger-01 使用 DGX 端点，ginger-02 使用 Jetson 端点；预留设备默认禁用。弱网判断必须结合 TCP 可达、HTTP 状态、桥接心跳与数据新鲜度，不能只看单次 ping。</p><div class="flow"><div><b>INPUT</b>设备与数据</div><div><b>PARSE</b>白名单解析</div><div><b>GATE</b>安全校验</div><div><b>EVIDENCE</b>反馈与审计</div></div></section>
+<section class="section"><h2>3. 接口与数据链路</h2><p class="api">GET /health、GET /api/system/health、GET /api/robots/{device_id}/state</p><p>实验记录至少包含时间、device_id、Endpoint、command_id、request_id、执行模式、响应状态和证据文件哈希。真实动作与 dry-run 必须清楚区分。</p></section>
+<section class="section"><h2>4. 工程实验</h2><ol><li>分别选择 ginger-01 与 ginger-02 并核对 API 预览</li><li>记录成功、超时、拒绝连接三类结果</li><li>验证不可达设备不会回退到其他机器人</li><li>按 request_id 检索对应审计条目</li></ol></section>
+<section class="section"><h2>5. 编程实践</h2><pre class="code">import requests
+
+for base in (&#x27;http://192.168.1.217:8877&#x27;, &#x27;http://192.168.1.203:8877&#x27;):
+    try:
+        r = requests.get(base + &#x27;/health&#x27;, timeout=2)
+        print(base, r.status_code, r.json())
+    except requests.RequestException as exc:
+        print(base, &#x27;offline&#x27;, type(exc).__name__)</pre><p class="small">示例仅展示课程调用结构；地址、超时和凭据应通过安全配置管理，不能硬编码秘密信息。</p></section>
+<section class="grid2"><div class="section safety"><h2>6. 安全边界</h2><p>端点不可达时保持失败，不允许静默切换设备；诊断脚本只调用只读接口。</p></div><div class="section deliverable"><h2>7. 验收产物</h2><p>双端点连通性表、状态判定说明、请求 ID 追踪样例。</p></div></section>
+
+<section class="section"><h2>8. 随堂测验</h2><ol><li>单次 ping 成功为什么不能代表平台 ready？</li><li>设备离线时为什么禁止自动换绑？</li><li>超时和 HTTP 503 应如何分别记录？</li></ol></section>
+<section class="section"><h2>9. 课件制作提纲</h2><table><thead><tr><th>页次</th><th>标题</th><th>讲授重点</th></tr></thead><tbody><tr><td>1</td><td>问题与目标</td><td>场景、学习目标、预期证据</td></tr><tr><td>2-3</td><td>系统与原理</td><td>输入、解析、安全门、反馈链路</td></tr><tr><td>4</td><td>接口示例</td><td>请求字段、响应字段、错误处理</td></tr><tr><td>5-7</td><td>实验演示</td><td>准备、dry-run、执行或分析、回读</td></tr><tr><td>8</td><td>安全与异常</td><td>拒绝条件、停止策略、脱敏</td></tr><tr><td>9</td><td>验收</td><td>日志、表格、媒体与 SHA256</td></tr><tr><td>10</td><td>测验与复盘</td><td>三道问题和改进方向</td></tr></tbody></table></section>
+<footer class="chapter-footer"><a href="ch01.html">上一章</a><a href="index.html">返回目录</a><a href="ch03.html">下一章</a></footer>
+</main></body></html>

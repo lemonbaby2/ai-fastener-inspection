@@ -1,0 +1,18 @@
+[Unit]
+Description=Ginger ROS telemetry state bridge
+After=network-online.target roscore.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ginger
+Group=ginger
+SupplementaryGroups=dialout
+WorkingDirectory=/data/user/ginger/ginger_state_bridge
+ExecStart=/bin/bash /data/user/ginger/ginger_state_bridge/start_state_bridge.sh
+Restart=always
+RestartSec=2
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

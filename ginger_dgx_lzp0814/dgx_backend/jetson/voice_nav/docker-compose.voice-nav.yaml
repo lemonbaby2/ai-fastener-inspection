@@ -1,0 +1,19 @@
+name: ginger01-voice-nav
+services:
+  command-router:
+    build: {context: ., dockerfile: Dockerfile.voice-router}
+    image: local/ginger-command-router:20260812
+    container_name: ginger01-command-router
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      GINGER_VOICE_PORT: ${GINGER_VOICE_PORT:-18091}
+      GINGER_EDGE_BIND: ${GINGER_EDGE_BIND:-0.0.0.0}
+    volumes:
+      - ./model_manifest.json:/config/model_manifest.json:ro
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 256m
+  # ASR and SLAM images are JetPack/ROS-version specific. Enable only after
+  # installing matching native runtimes and placing models under EDGE_MODEL_ROOT.
+  # This keeps the deterministic parser available for classroom integration.

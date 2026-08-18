@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "notes": "Template only. Do not enable robot_02 until its chassis MAC, SSH banner and bridge health are confirmed.",
+  "robots": [
+    {"robot_id":"robot_01","name":"ginger-01","wifi_ip":"192.168.1.240","wired_ip":"192.168.1.200","state_bridge_port":8767,"camera_bridge_port":8766,"native_port":8765,"data_root":"/data/fleet/robot_01","rosbag_root":"/data/fleet/robot_01/rosbags","model_profile":"ginger_melodic","enabled":true},
+    {"robot_id":"robot_02","name":"ginger-02","wifi_ip":"192.168.1.241","wired_ip":"192.168.88.2","state_bridge_port":8867,"camera_bridge_port":8866,"native_port":8865,"data_root":"/data/fleet/robot_02","rosbag_root":"/data/fleet/robot_02/rosbags","model_profile":"ros2_humble","enabled":false,"activation_condition":"Both wired 192.168.88.2 and Wi-Fi 192.168.1.241 must ping successfully; then /health, /api/state and /api/lidar/pointcloud must pass."}
+  ]
+}

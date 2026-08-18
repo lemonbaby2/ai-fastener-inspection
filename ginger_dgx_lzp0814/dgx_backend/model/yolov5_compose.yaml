@@ -1,0 +1,28 @@
+services:
+  yolov5-web:
+    build:
+      context: ../..
+      dockerfile: services/yolov5-web/Dockerfile
+    image: local/yolov5-web:2026-07
+    container_name: yolov5-web
+    restart: unless-stopped
+    gpus: all
+    ipc: host
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    environment:
+      YOLO_MODEL: yolov5s.pt
+      YOLO_MODEL_DIR: /models
+    ports:
+      - "7861:7861"
+    volumes:
+      - ../../models/yolov5:/models
+      - ../../datasets/ball_color:/datasets/ball_color:ro
+      - ../../datasets/ball_yolo:/datasets/ball_yolo:ro
+      - ../../datasets/robot_lang_cmd:/datasets/robot_lang_cmd:ro
+      - ../../datasets/humanoid_lang_cmd:/datasets/humanoid_lang_cmd:ro
+      - ../../datasets/humanoid_lang_cmd_v2:/datasets/humanoid_lang_cmd_v2:ro
+      - ../../datasets/humanoid_lang_cmd_v3:/datasets/humanoid_lang_cmd_v3:ro
+      - ../../datasets/humanoid_lang_cmd_v4:/datasets/humanoid_lang_cmd_v4:ro
+      - ../../datasets/humanoid_lang_cmd_v5:/datasets/humanoid_lang_cmd_v5:ro

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 章 · SenseVoice 多语种识别与转写评测</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="topbar"><div class="inner"><div class="brand">GINGER ROBOT · 工程实训课程</div><nav><a href="index.html">课程目录</a><a href="ch08.html">24 条命令</a><a href="ch12.html">课程设计</a></nav></div></header>
+<main class="wrap">
+<header class="chapter-head"><div class="eyebrow">CH 06 · 语音与意图 · 4 学时</div><h1>SenseVoice 多语种识别与转写评测</h1><p>Ginger V10 机器人应用与二次编程工程实训</p></header>
+<section class="section"><h2>1. 学习目标</h2><ol><li>完成普通话、粤语和英文转写</li><li>计算命令级准确率并分析错误类型</li><li>区分语音转写与动作执行</li></ol></section>
+<section class="section"><h2>2. 核心原理</h2><p>ASR 输出文本和语言信息，不应直接驱动机器人。转写结果还要经过文本清洗、意图解析、白名单匹配和安全门。评测需保留参考文本、模型文本、语言、耗时和错误分类。</p><div class="flow"><div><b>INPUT</b>设备与数据</div><div><b>PARSE</b>白名单解析</div><div><b>GATE</b>安全校验</div><div><b>EVIDENCE</b>反馈与审计</div></div></section>
+<section class="section"><h2>3. 接口与数据链路</h2><p class="api">POST /api/audio/transcribe、POST /api/ai/text（execute=false）</p><p>实验记录至少包含时间、device_id、Endpoint、command_id、request_id、执行模式、响应状态和证据文件哈希。真实动作与 dry-run 必须清楚区分。</p></section>
+<section class="section"><h2>4. 工程实验</h2><ol><li>对上一章样本执行批量转写</li><li>按语言统计完全匹配率和关键词命中率</li><li>将转写文本送入 dry-run 意图解析</li><li>人工标注口音、噪声、漏词和同音错误</li></ol></section>
+<section class="section"><h2>5. 编程实践</h2><pre class="code">def normalized(text):
+    return &#x27;&#x27;.join(text.lower().split()).replace(&#x27;，&#x27;, &#x27;&#x27;).replace(&#x27;。&#x27;, &#x27;&#x27;)
+
+score = sum(normalized(a) == normalized(b) for a, b in pairs) / len(pairs)
+print(f&#x27;exact_match={score:.2%}&#x27;)</pre><p class="small">示例仅展示课程调用结构；地址、超时和凭据应通过安全配置管理，不能硬编码秘密信息。</p></section>
+<section class="grid2"><div class="section safety"><h2>6. 安全边界</h2><p>ASR 置信度不足或文本歧义时只展示候选，不进入真实执行；停止词优先识别。</p></div><div class="section deliverable"><h2>7. 验收产物</h2><p>三语转写表、准确率统计、错误分析和 dry-run 对照。</p></div></section>
+
+<section class="section"><h2>8. 随堂测验</h2><ol><li>ASR 文本为什么不能直接驱动机器人？</li><li>完全匹配率与关键词命中率有何区别？</li><li>低置信度结果应如何处理？</li></ol></section>
+<section class="section"><h2>9. 课件制作提纲</h2><table><thead><tr><th>页次</th><th>标题</th><th>讲授重点</th></tr></thead><tbody><tr><td>1</td><td>问题与目标</td><td>场景、学习目标、预期证据</td></tr><tr><td>2-3</td><td>系统与原理</td><td>输入、解析、安全门、反馈链路</td></tr><tr><td>4</td><td>接口示例</td><td>请求字段、响应字段、错误处理</td></tr><tr><td>5-7</td><td>实验演示</td><td>准备、dry-run、执行或分析、回读</td></tr><tr><td>8</td><td>安全与异常</td><td>拒绝条件、停止策略、脱敏</td></tr><tr><td>9</td><td>验收</td><td>日志、表格、媒体与 SHA256</td></tr><tr><td>10</td><td>测验与复盘</td><td>三道问题和改进方向</td></tr></tbody></table></section>
+<footer class="chapter-footer"><a href="ch05.html">上一章</a><a href="index.html">返回目录</a><a href="ch07.html">下一章</a></footer>
+</main></body></html>

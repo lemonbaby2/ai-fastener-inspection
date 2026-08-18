@@ -1,0 +1,62 @@
+x-robot-core: &robot-core
+  image: ros:humble-ros-base-jammy
+  restart: unless-stopped
+  init: true
+  command: ["bash", "-lc", "source /opt/ros/humble/setup.bash && ros2 daemon start && exec sleep infinity"]
+  networks: [fleet-control]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  pids_limit: 512
+  deploy:
+    resources:
+      limits:
+        cpus: "2.0"
+        memory: 4G
+
+services:
+  robot01-core:
+    <<: *robot-core
+    container_name: fleet-robot01-core
+    profiles: [robot01]
+    environment: {ROBOT_ID: robot_01, ROS_DOMAIN_ID: "41", ROS_LOCALHOST_ONLY: "0"}
+    volumes:
+      - /data/fleet/robot_01:/robot-data
+      - /data/fleet/shared-models:/models:ro
+  robot02-core:
+    <<: *robot-core
+    container_name: fleet-robot02-core
+    profiles: [robot02]
+    environment: {ROBOT_ID: robot_02, ROS_DOMAIN_ID: "42", ROS_LOCALHOST_ONLY: "0"}
+    volumes: [/data/fleet/robot_02:/robot-data, /data/fleet/shared-models:/models:ro]
+  robot03-core:
+    <<: *robot-core
+    container_name: fleet-robot03-core
+    profiles: [robot03]
+    environment: {ROBOT_ID: robot_03, ROS_DOMAIN_ID: "43", ROS_LOCALHOST_ONLY: "0"}
+    volumes: [/data/fleet/robot_03:/robot-data, /data/fleet/shared-models:/models:ro]
+  robot04-core:
+    <<: *robot-core
+    container_name: fleet-robot04-core
+    profiles: [robot04]
+    environment: {ROBOT_ID: robot_04, ROS_DOMAIN_ID: "44", ROS_LOCALHOST_ONLY: "0"}
+    volumes: [/data/fleet/robot_04:/robot-data, /data/fleet/shared-models:/models:ro]
+  robot05-core:
+    <<: *robot-core
+    container_name: fleet-robot05-core
+    profiles: [robot05]
+    environment: {ROBOT_ID: robot_05, ROS_DOMAIN_ID: "45", ROS_LOCALHOST_ONLY: "0"}
+    volumes: [/data/fleet/robot_05:/robot-data, /data/fleet/shared-models:/models:ro]
+  robot06-core:
+    <<: *robot-core
+    container_name: fleet-robot06-core
+    profiles: [robot06]
+    environment: {ROBOT_ID: robot_06, ROS_DOMAIN_ID: "46", ROS_LOCALHOST_ONLY: "0"}
+    volumes: [/data/fleet/robot_06:/robot-data, /data/fleet/shared-models:/models:ro]
+
+networks:
+  fleet-control:
+    name: ginger-fleet-control
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

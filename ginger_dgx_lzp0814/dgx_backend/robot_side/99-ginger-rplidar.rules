@@ -1,0 +1,4 @@
+# Slamtec RPLIDAR USB bridges commonly use CP210x, FTDI or CH340 UARTs.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", MODE:="0660", GROUP:="dialout", SYMLINK+="ginger_rplidar"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", MODE:="0660", GROUP:="dialout", SYMLINK+="ginger_rplidar"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", MODE:="0660", GROUP:="dialout", SYMLINK+="ginger_rplidar"

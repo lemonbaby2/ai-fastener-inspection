@@ -1,0 +1,17 @@
+ARG EDGE_BASE_IMAGE=ros:humble-ros-base-jammy
+FROM ${EDGE_BASE_IMAGE}
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY app.py config.json requirements.txt ./
+COPY orchestrator ./orchestrator
+COPY web ./web
+COPY original_v32 ./original_v32
+COPY fleet ./fleet
+COPY model ./model
+COPY navigation ./navigation
+COPY slam ./slam
+COPY reconstruction ./reconstruction
+EXPOSE 8877
+HEALTHCHECK --interval=15s --timeout=4s --retries=4 CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8877/api/health',timeout=3)"
+CMD ["python3", "/app/app.py", "--port", "8877"]

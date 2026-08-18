@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ginger 教学控制台</title>
+    <link rel="preload" href="/static/app.js?v=__SITE_VERSION__" as="script" />
+    <link rel="stylesheet" href="/static/styles.css?v=__SITE_VERSION__" />
+    <script defer src="/static/app.js?v=__SITE_VERSION__"></script>
+    <script>
+      // Tiny fallback: keep page navigation usable even if the larger app.js
+      // is delayed by the robot Wi-Fi link.
+      (function () {
+        function setBootStatus(text, ok) {
+          var node = document.getElementById("boot-status");
+          if (!node) return;
+          node.textContent = text;
+          node.className = ok ? "boot-status boot-ok" : "boot-status boot-warn";
+        }
+        var titles = {
+          dashboard: "总览",
+          chassis: "底盘控制",
+          upper: "上半身控制",
+          navigation: "地图导航",
+          vision: "视觉 / YOLO",
+          network: "网络与部署",
+          logs: "运行日志"
+        };
+        function showView(target) {
+          if (!target) target = "dashboard";
+          var found = false;
+          document.querySelectorAll(".view").forEach(function (view) {
+            var active = view.id === "view-" + target;
+            view.classList.toggle("active", active);
+            if (active) found = true;
+          });
+          if (!found && target !== "dashboard") return showView("dashboard");
+          document.querySelectorAll(".nav-item").forEach(function (item) {
+            item.classList.toggle("active", item.getAttribute("data-view-target") === target);
+          });
+          var title = document.getElementById("view-title");
+          if (title) title.textContent = titles[target] || target;
+        }
+        function readNumber(id, fallback, min, max) {
+          var input = document.getElementById(id);
+          var value = input ? Number(input.value) : fallback;
+          if (!Number.isFinite(value)) value = fallback;
+          value = Math.max(min, Math.min(max, value));
+          if (input) input.value = String(value);
+          return value;
+        }
+        function setQuickStatus(text, ok) {
+          setBootStatus(text, ok);
+          var result = document.getElementById("upper-motion-result");
+          if (result && text) result.textContent = "最近结果：" + text;
+        }
+        function quickConfirm(text) {
+          return window.confirm(text + "\n\n请确认现场已清空、急停可用、机器人周围没有人和障碍物。");
+        }
+        function quickApi(path, body) {
+          setQuickStatus("快速控制发送中...", false);
+          return fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body || {})
+          }).then(function (response) {
+            return response.json().then(function (data) {
+              if (!response.ok || !data.ok) throw new Error(data.error || data.trace || "request failed");
+              return data.data;
+            });
+          });
+        }
+        function handleQuickControl(button) {
+          if (!button || window.__gingerAppBootstrapped) return false;
+          var request = null;
+          var label = button.textContent.trim() || "动作";
+          if (button.hasAttribute("data-pulse")) {
+            var speed = readNumber("drive-speed", 0.5, 0.05, 1.0);
+            request = {
+              path: "/api/manual/pulse",
+              body: {
+                linear_x: Number(button.getAttribute("x")) * speed,
+                linear_y: Number(button.getAttribute("y")) * speed,
+                angular_z: Number(button.getAttribute("z")) * speed,
+                duration_sec: 0.5,
+                auto_enable: true
+              },
+              confirm: "准备执行底盘动作：" + label
+            };
+          } else if (button.hasAttribute("data-head-yaw")) {
+            request = {
+              path: "/api/upper_body/head_yaw",
+              body: {
+                target_rad: Number(button.getAttribute("data-head-yaw")),
+                duration_sec: readNumber("head-duration", 4, 2, 8),
+                confirm: "HEAD_ABS_OK"
+              },
+              confirm: "准备执行头部动作：" + label
+            };
+          } else if (button.hasAttribute("data-hand")) {
+            var side = button.getAttribute("data-hand");
+            request = {
+              path: side === "left" ? "/api/upper_body/left_hand" : "/api/upper_body/right_hand",
+              body: {
+                pose: button.getAttribute("data-pose"),
+                close_target: readNumber("hand-close-target", 0.85, 0.0, 0.85),
+                duration_sec: readNumber("hand-duration", 2, 0.8, 5),
+                confirm: side === "left" ? "LEFT_HAND_OK" : "RIGHT_HAND_OK"
+              },
+              confirm: "准备执行手指动作：" + label
+            };
+          } else if (button.hasAttribute("data-arm")) {
+            request = {
+              path: "/api/upper_body/arm",
+              body: {
+                side: button.getAttribute("data-arm"),
+                pose: button.getAttribute("data-arm-pose"),
+                delta_rad: readNumber("arm-delta", 0.7, 0.1, 0.7),
+                duration_sec: readNumber("arm-duration", 3, 1, 6),
+                confirm: "ARM_ELBOW_OK"
+              },
+              confirm: "准备执行手臂动作：" + label
+            };
+          } else if (button.hasAttribute("data-arm-joint")) {
+            var deltaSource = button.getAttribute("delta-source") || "wrist";
+            request = {
+              path: "/api/upper_body/arm_joint",
+              body: {
+                side: button.getAttribute("side"),
+                joint_key: button.getAttribute("joint"),
+                pose: button.getAttribute("pose"),
+                delta_rad: readNumber(deltaSource === "shoulder" ? "shoulder-delta" : "wrist-delta", deltaSource === "shoulder" ? 0.7 : 0.25, 0.05, deltaSource === "shoulder" ? 0.7 : 0.35),
+                duration_sec: readNumber("arm-duration", 3, 1, 6),
+                confirm: button.getAttribute("joint") === "elbow_pitch" ? "ARM_ELBOW_OK" : "ARM_JOINT_OK"
+              },
+              confirm: "准备执行手臂关节动作：" + label
+            };
+          } else if (button.hasAttribute("data-reset-home")) {
+            request = {
+              path: "/api/upper_body/reset_home",
+              body: {
+                confirm: "RESET_HOME_OK",
+                duration_sec: readNumber("reset-home-duration", 3, 1.5, 6),
+                dry_run: true
+              },
+              confirm: "只读生成 31 关节恢复计划，不会发送任何动作命令"
+            };
+          }
+          if (!request) return false;
+          if (!quickConfirm(request.confirm)) return true;
+          quickApi(request.path, request.body)
+            .then(function () { setQuickStatus("快速控制已发送：" + label, true); })
+            .catch(function (error) { setQuickStatus("快速控制失败：" + error.message, false); });
+          return true;
+        }
+        document.addEventListener("click", function (event) {
+          var button = event.target.closest && event.target.closest("[data-view-target]");
+          if (button) {
+            event.preventDefault();
+            showView(button.getAttribute("data-view-target"));
+            return;
+          }
+          var quickButton = event.target.closest && event.target.closest("[data-pulse], [data-head-yaw], [data-hand], [data-arm], [data-arm-joint], [data-reset-home]");
+          if (handleQuickControl(quickButton)) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }, true);
+        document.addEventListener("DOMContentLoaded", function () {
+          document.documentElement.classList.add("fallback-ready");
+          setBootStatus("基础导航已启动，正在加载控制脚本", false);
+          showView("dashboard");
+          function retryAppScript() {
+            if (window.__gingerAppBootstrapped) return;
+            var script = document.createElement("script");
+            script.src = "/static/app.js?v=__SITE_VERSION__&retry=" + Date.now();
+            script.async = true;
+            document.body.appendChild(script);
+          }
+          setTimeout(retryAppScript, 5000);
+          setTimeout(retryAppScript, 12000);
+        });
+        window.__gingerShowView = showView;
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">G</span>
+          <div>
+            <strong>Ginger 控制台</strong>
+            <small>教学 / 调试一体化</small>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-view-target="dashboard">总览</button>
+          <button class="nav-item" data-view-target="chassis">底盘控制</button>
+          <button class="nav-item" data-view-target="upper">上半身控制</button>
+          <button class="nav-item" data-view-target="navigation">地图导航</button>
+          <button class="nav-item" data-view-target="vision">视觉 / YOLO</button>
+          <button class="nav-item" data-view-target="network">网络与部署</button>
+          <button class="nav-item" data-view-target="logs">运行日志</button>
+        </nav>
+        <div class="sidebar-note">
+          <strong>学生入口</strong>
+          <span>优先使用傻瓜式按钮；精细参数给老师调试。</span>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">CloudGinger 本地化教学平台</p>
+            <h1 id="view-title">总览</h1>
+          </div>
+          <div class="top-actions">
+            <span id="boot-status" class="boot-status boot-warn">脚本启动中...</span>
+            <script>
+              (function () {
+                var node = document.getElementById("boot-status");
+                if (!node || window.__gingerAppBootstrapped) return;
+                node.textContent = "基础导航可用，控制脚本加载中";
+                node.className = "boot-status boot-warn";
+              })();
+            </script>
+            <span class="site-version">版本 __SITE_VERSION__</span>
+            <button id="refresh-all" class="ghost">刷新全部状态</button>
+            <a id="recommended-access-link" class="open-link" href="http://192.168.1.200:8765" target="_blank">机器人网线地址</a>
+          </div>
+        </header>
+
+        <section id="view-dashboard" class="view active">
+          <div class="hero-grid">
+            <article class="card accent-card">
+              <span class="card-kicker">当前推荐访问</span>
+              <h2 id="recommended-access-url">正在检测可用地址...</h2>
+              <p id="recommended-access-hint">正在根据机器人网线和 Wi-Fi 状态选择可访问入口。</p>
+            </article>
+            <article class="card">
+              <h2>动作可视化</h2>
+              <canvas id="motion-canvas" class="motion-canvas" width="520" height="320"></canvas>
+              <div class="metric-grid compact-metrics">
+                <div class="metric"><span>仿真位姿</span><strong id="sim-pose">x=0.00, y=0.00, yaw=0.0°</strong></div>
+                <div class="metric"><span>最近动作</span><strong id="last-motion">等待指令</strong></div>
+              </div>
+              <p class="hint">这里会把底盘脉冲和里程计变化画成小地图轨迹，方便学生看懂“刚刚机器人往哪里动了”。</p>
+            </article>
+            <article class="card">
+              <h2>系统健康</h2>
+              <div id="health-items" class="status-list compact"></div>
+            </article>
+          </div>
+          <div class="grid two">
+            <article class="card">
+              <h2>机器人状态</h2>
+              <div class="metric-grid">
+                <div class="metric"><span>PixelPose</span><strong id="pixel-pose">-</strong></div>
+                <div class="metric"><span>Odom</span><strong id="odom-pose">-</strong></div>
+                <div class="metric"><span>导航状态</span><strong id="navi-state">-</strong></div>
+                <div class="metric"><span>本地接管</span><strong id="teleop-state">-</strong></div>
+                <div class="metric"><span>底盘控制器</span><strong id="controller-state">-</strong></div>
+                <div class="metric"><span>最近任务 ID</span><strong id="last-task-id">-</strong></div>
+              </div>
+            </article>
+            <article class="card">
+              <h2>上半身能力概览</h2>
+              <div id="upper-capabilities" class="capability-list">正在读取能力矩阵...</div>
+            </article>
+          </div>
+        </section>
+
+        <section id="view-chassis" class="view">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Chassis</p>
+              <h2>底盘控制</h2>
+            </div>
+            <button id="enable-teleop" class="ghost">开启本地接管</button>
+          </div>
+
+          <div class="grid two">
+            <article class="card">
+              <h2>学生模式：安全方向按钮</h2>
+              <p class="hint">这些按钮走短时间速度脉冲，服务端硬限制：X/Y 速度 -1.00~1.00 m/s，角速度 -1.00~1.00 rad/s，持续 0.10~1.50 s。高速档请确认机器人周围空旷。</p>
+              <label class="inline-control">速度档位
+                <select id="drive-speed">
+                  <option value="0.5" selected>0.5 m/s 课堂演示</option>
+                  <option value="1.0">1.0 m/s 高速测试</option>
+                </select>
+              </label>
+              <div class="drive-pad">
+                <button data-pulse x="1" y="0" z="0">前进</button>
+                <button data-pulse x="-1" y="0" z="0">后退</button>
+                <button data-pulse x="0" y="1" z="0">左移</button>
+                <button data-pulse x="0" y="-1" z="0">右移</button>
+                <button data-pulse x="0" y="0" z="1">左转</button>
+                <button data-pulse x="0" y="0" z="-1">右转</button>
+                <button data-pulse x="0" y="0" z="0" class="danger">停止 / 零速度</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <h2>底盘动作展示</h2>
+              <canvas id="chassis-canvas" class="motion-canvas" width="520" height="320"></canvas>
+              <div class="button-row">
+                <button id="reset-sim" class="ghost" type="button">重置展示轨迹</button>
+              </div>
+              <p class="hint">展示轨迹会根据按钮的速度和时间估算，也会结合 Odom 刷新当前位置。它是课堂理解用的“屏幕小地图”，不是替代真实定位地图。</p>
+            </article>
+          </div>
+
+          <div class="grid two">
+            <article class="card">
+              <h2>教师模式：精细脉冲</h2>
+              <form id="pulse-form" class="form-grid">
+                <label>Linear X 前后 <input name="linear_x" type="number" min="-1.00" max="1.00" step="0.05" value="0.50" /></label>
+                <label>Linear Y 左右 <input name="linear_y" type="number" min="-1.00" max="1.00" step="0.05" value="0.00" /></label>
+                <label>Angular Z 转向 <input name="angular_z" type="number" min="-1.00" max="1.00" step="0.05" value="0.00" /></label>
+                <label>Duration 秒 <input name="duration_sec" type="number" min="0.10" max="1.50" step="0.10" value="0.50" /></label>
+                <label class="check span-2"><input name="auto_enable" type="checkbox" checked /> 自动开启本地接管</label>
+                <button type="submit" class="warn span-2">发送底盘安全脉冲</button>
+              </form>
+            </article>
+            <article class="card">
+              <h2>NaviVel 速度上限</h2>
+              <form id="nav-vel-form" class="form-grid">
+                <label>Linear Max <input name="linear_max" type="number" min="0.02" max="1.00" step="0.05" value="0.50" /></label>
+                <label>Angular Max <input name="angular_max" type="number" min="0.05" max="1.50" step="0.05" value="0.80" /></label>
+                <button type="submit" class="span-2">发送 NaviVel</button>
+              </form>
+            </article>
+            <article class="card">
+              <h2>任务控制</h2>
+              <div class="button-row">
+                <button data-teleop="true">开启本地接管</button>
+                <button data-teleop="false" class="ghost">关闭本地接管</button>
+                <button data-nav-cmd="pause" class="ghost">暂停导航</button>
+                <button data-nav-cmd="resume" class="ghost">恢复导航</button>
+                <button data-nav-cmd="cancel" class="danger">取消导航</button>
+              </div>
+            </article>
+            <article class="card span-2">
+              <h2>老板演示：组合动作链路</h2>
+              <p class="hint">这些按钮会串联底盘、头部、手指和手臂动作。点击后只弹一次总确认，请确认机器人四周至少 1.5m 空旷。</p>
+              <div class="button-row">
+                <div class="form-grid span-2">
+                  <label>演示移动速度 m/s <input id="demo-speed" type="number" min="0.20" max="1.00" step="0.10" value="0.50" /></label>
+                  <label>头部左右幅度 rad <input id="demo-head-amp" type="number" min="0.20" max="0.80" step="0.05" value="0.75" /></label>
+                  <label>手臂大幅度 rad <input id="demo-arm-amp" type="number" min="0.20" max="0.70" step="0.05" value="0.70" /></label>
+                  <label>手指握合幅度 <input id="demo-hand-amp" type="number" min="0.20" max="0.85" step="0.05" value="0.85" /></label>
+                </div>
+                <button data-demo="square_show">方形走位 + 上半身联动</button>
+                <button data-demo="upper_show" class="ghost">原地上半身展示</button>
+                <button data-demo="wave_drive" class="ghost">前进展示 + 招手恢复</button>
+              </div>
+              <p class="hint">方形走位：前进约 1m → 右移约 0.5m → 左移归位 → 后退归位，同时穿插头部左右、手指握合、手臂前抬/屈肘。</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="view-upper" class="view">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Upper Body</p>
+              <h2>上半身控制</h2>
+            </div>
+            <div class="button-row compact-actions">
+              <button id="capture-upper-home">捕获当前为初始状态</button>
+              <button id="reset-upper-home" data-reset-home class="warn">预览全上半身恢复计划</button>
+              <button id="refresh-upper" class="ghost">刷新上半身状态</button>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <article class="card">
+              <div class="card-title-row">
+                <h2>全上半身初始状态</h2>
+                <span class="capability-badge candidate">只读捕获</span>
+              </div>
+              <div class="metric-grid">
+                <div class="metric"><span>关节</span><strong id="upper-home-joints">0 / 31</strong></div>
+                <div class="metric"><span>分组</span><strong id="upper-home-groups">0 / 6</strong></div>
+                <div class="metric"><span>捕获时间</span><strong id="upper-home-time">未捕获</strong></div>
+                <div class="metric"><span>真实恢复</span><strong id="upper-home-lock">已锁定</strong></div>
+              </div>
+              <div class="form-grid separated">
+                <label class="span-2">快照标签 <input id="upper-home-label" type="text" value="operator_confirmed_home" maxlength="80" /></label>
+                <label>计划时间 <input id="reset-home-duration" type="number" min="1.5" max="6" step="0.5" value="3.0" /></label>
+                <strong id="upper-home-source">/ginger/joint_states</strong>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-title-row">
+                <h2>恢复计划</h2>
+                <span class="capability-badge blocked">禁止执行</span>
+              </div>
+              <div class="metric-grid">
+                <div class="metric"><span>计划状态</span><strong id="upper-plan-status">等待快照</strong></div>
+                <div class="metric"><span>变化关节</span><strong id="upper-plan-changed">-</strong></div>
+                <div class="metric"><span>最大差值</span><strong id="upper-plan-delta">-</strong></div>
+                <div class="metric"><span>已发布命令</span><strong id="upper-plan-executed">否</strong></div>
+              </div>
+              <pre id="upper-plan-groups" class="mini-log">尚未生成计划</pre>
+            </article>
+          </div>
+
+          <div class="grid two">
+            <article class="card">
+              <h2>头部：傻瓜式按钮</h2>
+              <div class="button-row">
+                <button data-head-yaw="0.70">向左看</button>
+                <button data-head-yaw="0" class="ghost">回到中间</button>
+                <button data-head-yaw="-0.70">向右看</button>
+                <button data-head-joint="neck_pitch" data-target="0.25">低头</button>
+                <button data-head-joint="neck_pitch" data-target="0" class="ghost">俯仰回正</button>
+                <button data-head-joint="neck_pitch" data-target="-0.25">抬头</button>
+              </div>
+              <div class="range-panel">
+                <label>头部左右 neck_yaw：<input id="head-yaw-target" type="range" min="-0.80" max="0.80" step="0.05" value="0" /><span id="head-yaw-target-value">0</span> rad</label>
+                <label>头部俯仰 neck_pitch：<input id="head-pitch-target" type="range" min="-0.35" max="0.35" step="0.05" value="0" /><span id="head-pitch-target-value">0</span> rad</label>
+                <label>头部侧倾 neck_roll：<input id="head-roll-target" type="range" min="-0.25" max="0.25" step="0.05" value="0" /><span id="head-roll-target-value">0</span> rad</label>
+                <label>动作时间：<input id="head-duration" type="number" min="2" max="8" step="0.5" value="4.0" /> 秒</label>
+              </div>
+              <div class="button-row">
+                <button id="send-head-yaw">发送 neck_yaw</button>
+                <button id="send-head-pitch">发送 neck_pitch</button>
+                <button id="send-head-roll">发送 neck_roll</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <h2>手指：五指与单指</h2>
+              <div class="button-row">
+                <button data-hand="left" data-pose="close">左手握拳</button>
+                <button data-hand="left" data-pose="restore" class="ghost">左手恢复</button>
+                <button data-hand="right" data-pose="close">右手握拳</button>
+                <button data-hand="right" data-pose="restore" class="ghost">右手恢复</button>
+              </div>
+              <div class="range-panel">
+                <label>握合目标：<input id="hand-close-target" type="range" min="0" max="0.85" step="0.05" value="0.70" /><span id="hand-close-target-value">0.70</span></label>
+                <label>单指目标：<input id="finger-target" type="range" min="0" max="0.85" step="0.05" value="0.70" /><span id="finger-target-value">0.70</span></label>
+                <label>动作时间：<input id="hand-duration" type="number" min="0.8" max="5" step="0.2" value="2.0" /> 秒</label>
+              </div>
+              <form id="finger-form" class="form-grid">
+                <label>手 <select name="side"><option value="right">右手</option><option value="left">左手</option></select></label>
+                <label>手指 <select name="finger"><option value="thumb">拇指</option><option value="index">食指</option><option value="middle">中指</option><option value="ring">无名指</option><option value="pinky">小指</option></select></label>
+                <button type="submit">选中手指弯曲</button>
+                <button type="button" id="restore-finger" class="ghost">选中手指恢复</button>
+              </form>
+            </article>
+          </div>
+
+          <div class="grid two">
+            <article class="card">
+              <h2>手臂 / 手腕</h2>
+              <div class="button-row">
+                <button data-arm="left" data-arm-pose="bend">左臂屈肘</button>
+                <button data-arm="left" data-arm-pose="restore" class="ghost">左臂恢复</button>
+                <button data-arm="right" data-arm-pose="bend">右臂屈肘</button>
+                <button data-arm="right" data-arm-pose="restore" class="ghost">右臂恢复</button>
+              </div>
+              <div class="range-panel">
+                <label>肘部增量：<input id="arm-delta" type="range" min="-0.70" max="0.70" step="0.05" value="0.35" /><span id="arm-delta-value">0.35</span> rad</label>
+                <label>手腕增量：<input id="wrist-delta" type="range" min="-0.35" max="0.35" step="0.05" value="0.20" /><span id="wrist-delta-value">0.20</span> rad</label>
+                <label>动作时间：<input id="arm-duration" type="number" min="1" max="6" step="0.5" value="3.0" /> 秒</label>
+              </div>
+              <div class="button-row">
+                <button data-arm-joint side="left" joint="shoulder_pitch" pose="bend" delta-source="shoulder">左臂前抬</button>
+                <button data-arm-joint side="left" joint="shoulder_pitch" pose="restore" delta-source="shoulder" class="ghost">左臂前抬恢复</button>
+                <button data-arm-joint side="right" joint="shoulder_pitch" pose="bend" delta-source="shoulder">右臂前抬</button>
+                <button data-arm-joint side="right" joint="shoulder_pitch" pose="restore" delta-source="shoulder" class="ghost">右臂前抬恢复</button>
+                <button data-arm-joint side="left" joint="shoulder_roll" pose="bend" delta-source="shoulder">左臂侧抬</button>
+                <button data-arm-joint side="left" joint="shoulder_roll" pose="restore" delta-source="shoulder" class="ghost">左臂侧抬恢复</button>
+                <button data-arm-joint side="right" joint="shoulder_roll" pose="bend" delta-source="shoulder">右臂侧抬</button>
+                <button data-arm-joint side="right" joint="shoulder_roll" pose="restore" delta-source="shoulder" class="ghost">右臂侧抬恢复</button>
+              </div>
+              <div class="range-panel">
+                <label>肩部抬臂增量：<input id="shoulder-delta" type="range" min="-0.70" max="0.70" step="0.05" value="0.60" /><span id="shoulder-delta-value">0.60</span> rad</label>
+              </div>
+              <div class="wrist-control-panel">
+                <div class="wrist-control-grid">
+                  <div class="wrist-control-row">
+                    <span class="wrist-axis">左腕 yaw</span>
+                    <button data-wrist-control side="left" joint="wrist_yaw" pose="bend" direction="-1" class="ghost" type="button">-</button>
+                    <button data-wrist-control side="left" joint="wrist_yaw" pose="bend" direction="1" type="button">+</button>
+                    <button data-wrist-control side="left" joint="wrist_yaw" pose="restore" class="ghost" type="button">恢复</button>
+                  </div>
+                  <div class="wrist-control-row">
+                    <span class="wrist-axis">左腕 pitch</span>
+                    <button data-wrist-control side="left" joint="wrist_pitch" pose="bend" direction="-1" class="ghost" type="button">-</button>
+                    <button data-wrist-control side="left" joint="wrist_pitch" pose="bend" direction="1" type="button">+</button>
+                    <button data-wrist-control side="left" joint="wrist_pitch" pose="restore" class="ghost" type="button">恢复</button>
+                  </div>
+                  <div class="wrist-control-row">
+                    <span class="wrist-axis">左腕 roll</span>
+                    <button data-wrist-control side="left" joint="wrist_roll" pose="bend" direction="-1" class="ghost" type="button">-</button>
+                    <button data-wrist-control side="left" joint="wrist_roll" pose="bend" direction="1" type="button">+</button>
+                    <button data-wrist-control side="left" joint="wrist_roll" pose="restore" class="ghost" type="button">恢复</button>
+                  </div>
+                  <div class="wrist-control-row">
+                    <span class="wrist-axis">右腕 yaw</span>
+                    <button data-wrist-control side="right" joint="wrist_yaw" pose="bend" direction="-1" class="ghost" type="button">-</button>
+                    <button data-wrist-control side="right" joint="wrist_yaw" pose="bend" direction="1" type="button">+</button>
+                    <button data-wrist-control side="right" joint="wrist_yaw" pose="restore" class="ghost" type="button">恢复</button>
+                  </div>
+                  <div class="wrist-control-row">
+                    <span class="wrist-axis">右腕 pitch</span>
+                    <button data-wrist-control side="right" joint="wrist_pitch" pose="bend" direction="-1" class="ghost" type="button">-</button>
+                    <button data-wrist-control side="right" joint="wrist_pitch" pose="bend" direction="1" type="button">+</button>
+                    <button data-wrist-control side="right" joint="wrist_pitch" pose="restore" class="ghost" type="button">恢复</button>
+                  </div>
+                  <div class="wrist-control-row">
+                    <span class="wrist-axis">右腕 roll</span>
+                    <button data-wrist-control side="right" joint="wrist_roll" pose="bend" direction="-1" class="ghost" type="button">-</button>
+                    <button data-wrist-control side="right" joint="wrist_roll" pose="bend" direction="1" type="button">+</button>
+                    <button data-wrist-control side="right" joint="wrist_roll" pose="restore" class="ghost" type="button">恢复</button>
+                  </div>
+                </div>
+              </div>
+              <form id="wrist-form" class="form-grid">
+                <label>侧别 <select name="side"><option value="right">右腕</option><option value="left">左腕</option></select></label>
+                <label>关节 <select name="joint_key"><option value="shoulder_pitch">shoulder_pitch 前抬</option><option value="shoulder_roll">shoulder_roll 侧抬</option><option value="elbow_yaw">elbow_yaw</option><option value="wrist_yaw">wrist_yaw</option><option value="wrist_pitch">wrist_pitch</option><option value="wrist_roll">wrist_roll</option></select></label>
+                <button type="submit">手腕小幅动作</button>
+                <button type="button" id="restore-wrist" class="ghost">手腕恢复</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <h2>高级 dry-run 最小动作</h2>
+              <form id="upper-motion-form" class="form-grid">
+                <label>部位 <select name="part"><option value="head">头部</option><option value="left_arm">左臂</option><option value="right_arm">右臂</option><option value="trunk">躯干</option><option value="fingers">手指</option></select></label>
+                <label>增量 rad <input name="delta_rad" type="number" min="-0.20" max="0.20" step="0.01" value="0.05" /></label>
+                <label>动作时间 <input name="duration_sec" type="number" min="1" max="6" step="0.5" value="2.0" /></label>
+                <label>安全口令 <input name="confirm" type="text" placeholder="默认 dry-run 不需要" /></label>
+                <label class="check span-2"><input name="dry_run" type="checkbox" checked /> 只生成计划，不执行动作</label>
+                <button type="submit" class="warn span-2">生成/执行最小动作计划</button>
+              </form>
+              <div id="upper-motion-result" class="result-box">最近结果：-</div>
+            </article>
+          </div>
+        </section>
+
+        <section id="view-navigation" class="view">
+          <div class="grid two">
+            <article class="card">
+              <h2>地图显示</h2>
+              <div class="map-stage">
+                <img id="bitmap-map" alt="机器人地图" />
+                <div id="map-marker" class="map-marker" hidden></div>
+                <div id="map-current-marker" class="map-pose-marker current" hidden></div>
+                <div id="map-target-marker" class="map-pose-marker target" hidden></div>
+                <div id="map-metric-overlay" class="map-metric-overlay">
+                  <div id="map-axis-x" class="map-axis map-axis-x">+X</div>
+                  <div id="map-axis-y" class="map-axis map-axis-y">+Y</div>
+                  <div class="map-origin-label">0,0 px</div>
+                </div>
+              </div>
+              <div class="button-row">
+                <button id="refresh-map" class="ghost">刷新地图</button>
+                <button id="load-local-map" class="ghost">加载本地地图</button>
+              </div>
+              <div class="metric-grid">
+                <div class="metric"><span>位图</span><strong id="bitmap-meta">-</strong></div>
+                <div class="metric"><span>栅格</span><strong id="occ-meta">-</strong></div>
+                <div class="metric"><span>HD Pose</span><strong id="hd-pose">-</strong></div>
+                <div class="metric"><span>来源</span><strong id="map-source">-</strong></div>
+                <div class="metric span-2"><span>米制</span><strong id="map-meter-meta">-</strong></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <h2>SetPose / NaviTo</h2>
+              <form id="set-pose-form" class="form-grid">
+                <label>X <input name="x" type="number" step="0.1" required /></label>
+                <label>Y <input name="y" type="number" step="0.1" required /></label>
+                <label>Theta <input name="theta" type="number" step="0.1" value="0" required /></label>
+                <button type="submit" class="span-2">发送 SetPose</button>
+              </form>
+              <form id="goto-form" class="form-grid separated">
+                <label>Goal X <input name="x" type="number" step="0.1" required /></label>
+                <label>Goal Y <input name="y" type="number" step="0.1" required /></label>
+                <label>Goal Theta <input name="theta" type="number" step="0.1" value="0" required /></label>
+                <label>类型 <select name="type"><option value="0">NORMAL_NAVI</option><option value="1">LIFT_NAVI</option><option value="2">CHARGE_NAVI</option><option value="3">LIFT_NAVI_OUT</option></select></label>
+                <label>Task ID <input name="task_id" type="text" placeholder="可留空" /></label>
+                <label>Name <input name="name" type="text" placeholder="可留空" /></label>
+                <button type="submit" class="span-2 warn">发送 NaviTo</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <h2>自动巡逻</h2>
+              <div class="form-grid">
+                <label>X <input id="patrol-point-x" type="number" step="0.1" /></label>
+                <label>Y <input id="patrol-point-y" type="number" step="0.1" /></label>
+                <label>角度 <input id="patrol-point-theta" type="number" step="0.1" value="0" /></label>
+                <label>名称 <input id="patrol-point-name" type="text" placeholder="可留空" /></label>
+                <button id="patrol-preview-waypoint" type="button">预览目标</button>
+                <button id="patrol-add-waypoint" type="button">加入航点</button>
+              </div>
+              <label class="stacked">航点列表
+                <textarea id="patrol-waypoints" rows="7" placeholder="每行一个航点：x,y,theta,name&#10;例如：120,80,0,门口&#10;180,130,1.57,走廊"></textarea>
+              </label>
+              <div class="form-grid separated">
+                <label>到点停留秒数 <input id="patrol-wait-sec" type="number" min="1" max="60" step="1" value="3" /></label>
+                <label class="check"><input id="patrol-loop" type="checkbox" /> 循环</label>
+              </div>
+              <div class="button-row">
+                <button id="patrol-start" class="warn">开始巡逻</button>
+                <button id="patrol-pause" class="ghost">暂停</button>
+                <button id="patrol-resume" class="ghost">恢复</button>
+                <button id="patrol-cancel" class="danger">取消</button>
+              </div>
+              <div id="patrol-status" class="result-box">巡逻：未启动</div>
+            </article>
+          </div>
+          <div class="grid two">
+            <article class="card">
+              <div class="card-title-row">
+                <h2>SLAM / 建图能力</h2>
+                <div class="button-row compact-actions">
+                  <button id="refresh-slam" class="ghost">刷新状态</button>
+                  <button id="capture-slam-snapshot">生成地图快照包</button>
+                </div>
+              </div>
+              <div class="metric-grid">
+                <div class="metric"><span>检查模式</span><strong id="slam-readonly">只读</strong></div>
+                <div class="metric"><span>建图能力</span><strong id="slam-mapping-capable">-</strong></div>
+                <div class="metric"><span>地图展示</span><strong id="slam-display-capable">-</strong></div>
+                <div class="metric"><span>导航链路</span><strong id="slam-navigation-capable">-</strong></div>
+              </div>
+              <div id="slam-snapshot-result" class="result-box">最近快照：-</div>
+              <div class="button-row">
+                <a id="slam-snapshot-zip" class="open-link" href="#" hidden>下载 ZIP</a>
+                <a id="slam-snapshot-png" class="open-link" href="#" hidden>下载 PNG</a>
+                <a id="slam-snapshot-json" class="open-link" href="#" hidden>下载 JSON</a>
+                <a id="slam-snapshot-pgm" class="open-link" href="#" hidden>下载 PGM</a>
+                <a id="slam-snapshot-yaml" class="open-link" href="#" hidden>下载 YAML</a>
+              </div>
+            </article>
+            <article class="card">
+              <h2>SLAM 证据</h2>
+              <div class="metric-grid">
+                <div class="metric"><span>传感器话题</span><strong id="slam-topics">-</strong></div>
+                <div class="metric"><span>SLAM 节点</span><strong id="slam-nodes">-</strong></div>
+                <div class="metric"><span>建图服务</span><strong id="slam-services">-</strong></div>
+                <div class="metric"><span>建图已启动</span><strong id="slam-started">否</strong></div>
+              </div>
+              <form id="stationary-slam-form" class="form-grid separated">
+                <label>地图名 <input name="map_name" type="text" value="codex_stationary_map" maxlength="64" /></label>
+                <label>静止采集时间 <input name="duration_sec" type="number" min="5" max="30" step="1" value="12" /></label>
+                <button type="submit" class="span-2 warn">静止建图并保存</button>
+              </form>
+              <div class="metric-grid compact-metrics">
+                <div class="metric"><span>已知格子</span><strong id="slam-known-cells">-</strong></div>
+                <div class="metric"><span>占用格子</span><strong id="slam-occupied-cells">-</strong></div>
+                <div class="metric"><span>地图保存</span><strong id="slam-map-saved">-</strong></div>
+                <div class="metric"><span>已回空闲态</span><strong id="slam-idle-restored">-</strong></div>
+              </div>
+              <div id="stationary-slam-result" class="result-box">最近建图：-</div>
+            </article>
+          </div>
+        </section>
+
+        <section id="view-vision" class="view">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Vision Runtime</p>
+              <h2>视觉 / YOLO</h2>
+            </div>
+            <button id="refresh-vision" class="ghost">只读检查</button>
+          </div>
+          <div class="grid two">
+            <article class="card">
+              <h2>输入源</h2>
+              <div class="metric-grid">
+                <div class="metric"><span>视频设备</span><strong id="vision-devices">-</strong></div>
+                <div class="metric"><span>ROS 图像话题</span><strong id="vision-topics">-</strong></div>
+                <div class="metric"><span>点云话题</span><strong id="vision-pointcloud-topics">-</strong></div>
+                <div class="metric"><span>点云样本</span><strong id="vision-pointcloud-sample">-</strong></div>
+                <div class="metric"><span>摄像头输入</span><strong id="vision-camera-ready">-</strong></div>
+                <div class="metric"><span>检查动作</span><strong id="vision-actions">0</strong></div>
+              </div>
+            </article>
+            <article class="card">
+              <h2>推理环境</h2>
+              <div class="metric-grid">
+                <div class="metric"><span>OpenCV</span><strong id="vision-opencv">-</strong></div>
+                <div class="metric"><span>Darknet CPU 引擎</span><strong id="vision-native-runtime">-</strong></div>
+                <div class="metric"><span>Ultralytics（可选）</span><strong id="vision-ultralytics">-</strong></div>
+                <div class="metric"><span>可立即推理</span><strong id="vision-inference-ready">-</strong></div>
+              </div>
+              <form id="yolo-smoke-form" class="form-grid separated">
+                <label>摄像头
+                  <select name="device">
+                    <option value="/dev/video_front">前置</option>
+                    <option value="/dev/video_back">后置</option>
+                    <option value="/dev/video_sence">场景</option>
+                    <option value="sample:dog">Darknet dog.jpg 标准样例</option>
+                  </select>
+                </label>
+                <label>输入尺寸
+                  <select name="input_size"><option value="416">416</option></select>
+                </label>
+                <label>置信度 <input name="confidence" type="number" min="0.10" max="0.90" step="0.05" value="0.25" /></label>
+                <label>NMS <input name="nms_threshold" type="number" min="0.10" max="0.80" step="0.05" value="0.40" /></label>
+                <button type="submit" class="span-2">运行单帧 YOLO</button>
+              </form>
+              <div id="vision-recommendation" class="result-box">最近结果：-</div>
+            </article>
+          </div>
+          <div class="grid two">
+            <article class="card">
+              <div class="card-title-row">
+                <h2>检测结果图</h2>
+                <a id="yolo-result-download" class="open-link" href="#" hidden download>下载 JPEG</a>
+              </div>
+              <div class="vision-stage">
+                <img id="yolo-result-image" alt="YOLO 单帧检测结果" hidden />
+                <span id="yolo-result-empty">尚未运行推理</span>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-title-row">
+                <h2>结构化结果</h2>
+                <a id="yolo-result-json" class="open-link" href="#" hidden download>下载 JSON</a>
+              </div>
+              <div class="metric-grid">
+                <div class="metric"><span>模型</span><strong id="yolo-model">YOLOv3-tiny</strong></div>
+                <div class="metric"><span>推理时间</span><strong id="yolo-inference-ms">-</strong></div>
+                <div class="metric"><span>检测数量</span><strong id="yolo-detection-count">-</strong></div>
+                <div class="metric"><span>动作命令</span><strong id="yolo-motion-count">0</strong></div>
+              </div>
+              <pre id="yolo-detections" class="mini-log compact-log">尚未运行推理</pre>
+            </article>
+          </div>
+        </section>
+
+        <section id="view-network" class="view">
+          <div class="grid two">
+            <article class="card">
+              <h2>网络状态</h2>
+              <div class="metric-grid">
+                <div class="metric"><span>eth0</span><strong id="network-eth0">-</strong></div>
+                <div class="metric"><span>wlan0</span><strong id="network-wlan0">-</strong></div>
+                <div class="metric"><span>Wi-Fi 配置</span><strong id="network-wifi-config">-</strong></div>
+                <div class="metric"><span>是否还需要网线</span><strong id="network-cable-needed">-</strong></div>
+              </div>
+              <p id="network-recommendation" class="hint">-</p>
+            </article>
+            <article class="card">
+              <h2>Wi-Fi 回包策略</h2>
+              <pre id="wifi-route-status" class="mini-log">-</pre>
+            </article>
+          </div>
+        </section>
+
+        <section id="view-logs" class="view">
+          <article class="card">
+            <div class="card-title-row">
+              <h2>本轮日志</h2>
+              <button id="clear-log" class="ghost">清空</button>
+            </div>
+            <pre id="log-panel" class="log-panel"></pre>
+          </article>
+        </section>
+      </main>
+
+      <aside class="inspector">
+        <article class="inspector-card">
+          <h3>连接状态</h3>
+          <div id="side-health" class="side-list">正在加载...</div>
+        </article>
+        <article class="inspector-card">
+          <h3>控制器摘要</h3>
+          <div class="side-list">
+            <div><span>头部</span><strong id="upper-head-controller">-</strong></div>
+            <div><span>左手</span><strong id="upper-left-hand-controller">-</strong></div>
+            <div><span>右手</span><strong id="upper-right-hand-controller">-</strong></div>
+            <div><span>左臂</span><strong id="upper-left-arm-controller">-</strong></div>
+            <div><span>右臂</span><strong id="upper-right-arm-controller">-</strong></div>
+            <div><span>躯干</span><strong id="upper-trunk-controller">-</strong></div>
+            <div><span>手指读数</span><strong id="upper-finger-state">-</strong></div>
+          </div>
+        </article>
+        <article class="inspector-card">
+          <h3>上半身准备度</h3>
+          <p id="upper-readiness-summary" class="inspector-text">-</p>
+          <div class="side-list">
+            <div><span>切 controller</span><strong id="upper-switch-service">-</strong></div>
+            <div><span>homing/lock</span><strong id="upper-homing-service">-</strong></div>
+          </div>
+        </article>
+      </aside>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+source /opt/ros/melodic/setup.bash
+source /vendor/ginger_robot/install/setup.bash
+
+cd /data/user/ginger/camera_bridge_site
+export CAMERA_BRIDGE_HOST="${CAMERA_BRIDGE_HOST:-0.0.0.0}"
+export CAMERA_BRIDGE_PORT="${CAMERA_BRIDGE_PORT:-8766}"
+export CAMERA_BRIDGE_FPS="${CAMERA_BRIDGE_FPS:-12}"
+export CAMERA_BRIDGE_ROS_FPS="${CAMERA_BRIDGE_ROS_FPS:-10}"
+export CAMERA_BRIDGE_JPEG_QUALITY="${CAMERA_BRIDGE_JPEG_QUALITY:-82}"
+export CAMERA_BRIDGE_WIFI_WIDTH="${CAMERA_BRIDGE_WIFI_WIDTH:-512}"
+export CAMERA_BRIDGE_WIFI_QUALITY="${CAMERA_BRIDGE_WIFI_QUALITY:-68}"
+export CAMERA_BRIDGE_3D_FALLBACK_RETRY_S="${CAMERA_BRIDGE_3D_FALLBACK_RETRY_S:-30}"
+export CAMERA_BRIDGE_3D_SOURCE_STALE_S="${CAMERA_BRIDGE_3D_SOURCE_STALE_S:-2}"
+export CAMERA_BRIDGE_3D_RECOVERY_S="${CAMERA_BRIDGE_3D_RECOVERY_S:-8}"
+exec python3 camera_bridge_server.py

@@ -1,0 +1,6 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY voice_command_router.py /app/voice_command_router.py
+EXPOSE 18091
+ENV PYTHONUNBUFFERED=1 GINGER_EDGE_BIND=0.0.0.0 GINGER_VOICE_PORT=18091
+CMD ["python3", "/app/voice_command_router.py"]

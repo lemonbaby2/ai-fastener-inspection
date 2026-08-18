@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "device_id": "ginger_01",
+  "jetson_ip": "192.168.1.203",
+  "robot_ip": "192.168.1.200",
+  "edge_budget": {
+    "memory_profile": "8GB Jetson Orin",
+    "policy": "one heavy inference service at a time; native ROS SLAM has priority",
+    "max_model_storage_gb": 3.0,
+    "max_runtime_rss_gb": 4.5,
+    "weights_status": "not_copied_ssh_auth_required"
+  },
+  "voice": {
+    "engine": "sensevoice-small-onnx-or-faster-whisper-int8",
+    "runtime": "onnxruntime-gpu-or-cpu-fallback",
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "languages": ["zh", "yue", "en"],
+    "command_parser": "deterministic-whitelist-v1",
+    "model_path": "/models/asr/sensevoice-small-int8",
+    "quantization": "int8",
+    "estimated_weights_mb": 380,
+    "deployment_priority": 1
+  },
+  "vlm": {
+    "candidate": "SmolVLM-256M-Instruct",
+    "format": "onnx-int4-or-tensorrt-fp16",
+    "estimated_weights_mb": 900,
+    "deployment_priority": 2,
+    "execution": "advisory_only",
+    "status": "candidate_not_verified"
+  },
+  "navigation": {
+    "backend": "2d_lidar_gmapping_or_cartographer",
+    "scan_topic_candidates": ["/scan", "/scan_filtered", "/lidar/scan"],
+    "rviz": true,
+    "map_execution_requires_live_scan": true,
+    "recommended": "slam_toolbox (ROS2 native), fallback slam_gmapping (ROS1)",
+    "estimated_runtime_mb": 700,
+    "deployment_priority": 0
+  },
+  "robot": {
+    "base_url_env": "GINGER_ROBOT_BASE_URL",
+    "state_bridge_url_env": "GINGER_STATE_BRIDGE_URL"
+  }
+}

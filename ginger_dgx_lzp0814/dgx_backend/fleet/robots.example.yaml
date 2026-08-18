@@ -1,0 +1,16 @@
+version: 1
+storage_root: /home/nvidia/ginger-fleet
+robots:
+  - id: robot01
+    name: ginger
+    enabled: true
+    ros_generation: ros1_melodic
+    ros_domain_id: 41
+    wifi_host: 192.168.1.240
+    wired_host: 192.168.1.200
+    dashboard_port: 8877
+  - {id: robot02, name: pending-02, enabled: false, ros_generation: ros2_humble, ros_domain_id: 42}
+  - {id: robot03, name: pending-03, enabled: false, ros_generation: ros2_humble, ros_domain_id: 43}
+  - {id: robot04, name: pending-04, enabled: false, ros_generation: ros2_humble, ros_domain_id: 44}
+  - {id: robot05, name: pending-05, enabled: false, ros_generation: ros2_humble, ros_domain_id: 45}
+  - {id: robot06, name: pending-06, enabled: false, ros_generation: ros2_humble, ros_domain_id: 46}

@@ -1,0 +1,35 @@
+{
+  "robot_id": "robot_02",
+  "execution_host": "DGX Spark 192.168.1.217",
+  "policy": "Shared inference services, isolated robot data and audit logs; motion remains safety gated.",
+  "services": {
+    "command_engine": {"url": "http://127.0.0.1:18081", "status": "healthy", "model": "humanoid_lang_cmd_v5 TensorRT + gate_v2d"},
+    "llm": {"url": "http://127.0.0.1:18084", "status": "healthy", "model": "Qwen2.5-3B-Instruct"},
+    "asr_whisper": {"url": "http://127.0.0.1:7860", "status": "healthy", "model": "Whisper web"},
+    "asr_sensevoice": {"url": "http://127.0.0.1:7863", "status": "healthy", "model": "SenseVoiceSmall"},
+    "vision": {"url": "http://127.0.0.1:7861", "status": "healthy", "model": "YOLOv5s COCO80 + color postprocess"},
+    "slam": {"source": "robot_02 ROS1", "topics": ["/scan", "/occ_map", "/odom", "/tf"], "status": "live_2d_mapping_and_localization"},
+    "fast_livo2": {"status": "not_installed_or_validated", "motion_authority": false},
+    "gaussian_splatting": {"status": "not_installed_or_validated", "execution": "offline_or_semi_realtime_only"}
+  },
+  "storage": {
+    "robot_data": "/home/nvidia/ginger-fleet/robot_02",
+    "shared_models": "/home/nvidia/ai-server/models",
+    "shared_datasets": "/home/nvidia/ai-server/datasets"
+  },
+  "jetson_migration": {
+    "target": "Jetson Orin 192.168.1.78",
+    "portable_formats": ["ONNX", "TorchScript", "GGUF", "safetensors"],
+    "rule": "Rebuild TensorRT engines against the target JetPack/L4T; never copy DGX CUDA engines directly.",
+    "discovered_2026_08_07": {
+      "platform": "Ubuntu 22.04 aarch64 / Jetson kernel 5.15.148-tegra",
+      "storage_free_gb": 175,
+      "jetson_native_engines": [
+        "/home/nvidia/ginger_objects_v1/ginger_objects_v1_coco2017_yolov5n_best_fp16.engine",
+        "/home/nvidia/humanoid_lang_cmd_v7/humanoid_lang_v7.engine",
+        "/home/nvidia/humanoid_lang_gate_v2e/humanoid_lang_gate_v2e.engine"
+      ],
+      "note": "Jetson is an 8GB model (7.4 GiB visible). Artifacts are Jetson-native; accuracy revalidation is still required."
+    }
+  }
+}

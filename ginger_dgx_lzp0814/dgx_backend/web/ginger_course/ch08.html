@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 8 章 · 24 条白名单命令与二次编程工作台</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="topbar"><div class="inner"><div class="brand">GINGER ROBOT · 工程实训课程</div><nav><a href="index.html">课程目录</a><a href="ch08.html">24 条命令</a><a href="ch12.html">课程设计</a></nav></div></header>
+<main class="wrap">
+<header class="chapter-head"><div class="eyebrow">CH 08 · 语音与意图 · 5 学时</div><h1>24 条白名单命令与二次编程工作台</h1><p>Ginger V10 机器人应用与二次编程工程实训</p></header>
+<section class="section"><h2>1. 学习目标</h2><ol><li>掌握 24 条当前有效命令的动作映射</li><li>使用独立大页面完成选择、预览、dry-run 与导出</li><li>验证停止优先与普通动作安全门</li></ol></section>
+<section class="section"><h2>2. 核心原理</h2><p>工作台左侧固定显示 24 条命令，中间编辑目标设备、自然语言和参数 JSON，底部汇总请求 ID、模式与反馈。预览固定调用 /api/ai/text。停止命令在安全门关闭时仍可提交，其他真实动作必须通过身份、桥接和运行时授权。</p><div class="flow"><div><b>INPUT</b>设备与数据</div><div><b>PARSE</b>白名单解析</div><div><b>GATE</b>安全校验</div><div><b>EVIDENCE</b>反馈与审计</div></div></section>
+<section class="section"><h2>3. 接口与数据链路</h2><p class="api">POST /api/ai/text、动作反馈信号、CSV 测试结果导出</p><p>实验记录至少包含时间、device_id、Endpoint、command_id、request_id、执行模式、响应状态和证据文件哈希。真实动作与 dry-run 必须清楚区分。</p></section>
+<section class="section"><h2>4. 工程实验</h2><ol><li>逐条选择 24 条命令并检查 API 预览</li><li>对 24 条命令全部执行 dry-run</li><li>验证普通动作在安全门关闭时被锁定</li><li>验证停止命令始终可提交并导出 CSV</li></ol></section>
+<section class="section"><h2>5. 编程实践</h2><pre class="code">for row in command_matrix:
+    response = client.parse_text(row[&#x27;zh_example&#x27;], execute=False)
+    assert response[&#x27;command_id&#x27;] == row[&#x27;command_id&#x27;]
+    assert response.get(&#x27;execute&#x27;) is False</pre><p class="small">示例仅展示课程调用结构；地址、超时和凭据应通过安全配置管理，不能硬编码秘密信息。</p></section>
+<section class="grid2"><div class="section safety"><h2>6. 安全边界</h2><p>批量验收只能使用 dry-run；真实动作必须逐条人工确认。停止命令不得被普通动作状态锁禁用。</p></div><div class="section deliverable"><h2>7. 验收产物</h2><p>24 条命令结果 CSV、动作映射 Excel、失败项说明和审计检索记录。</p></div></section>
+
+<section class="section"><h2>8. 随堂测验</h2><ol><li>二次编程页为什么要独立成大页面？</li><li>24 条批量测试为什么只允许 dry-run？</li><li>停止命令的优先级规则是什么？</li></ol></section>
+<section class="section"><h2>9. 课件制作提纲</h2><table><thead><tr><th>页次</th><th>标题</th><th>讲授重点</th></tr></thead><tbody><tr><td>1</td><td>问题与目标</td><td>场景、学习目标、预期证据</td></tr><tr><td>2-3</td><td>系统与原理</td><td>输入、解析、安全门、反馈链路</td></tr><tr><td>4</td><td>接口示例</td><td>请求字段、响应字段、错误处理</td></tr><tr><td>5-7</td><td>实验演示</td><td>准备、dry-run、执行或分析、回读</td></tr><tr><td>8</td><td>安全与异常</td><td>拒绝条件、停止策略、脱敏</td></tr><tr><td>9</td><td>验收</td><td>日志、表格、媒体与 SHA256</td></tr><tr><td>10</td><td>测验与复盘</td><td>三道问题和改进方向</td></tr></tbody></table></section>
+<footer class="chapter-footer"><a href="ch07.html">上一章</a><a href="index.html">返回目录</a><a href="ch09.html">下一章</a></footer>
+</main></body></html>

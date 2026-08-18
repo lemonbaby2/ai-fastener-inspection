@@ -1,0 +1,22 @@
+[
+  {"id": "voice_01", "phrase": "停止", "action": "stop", "python": "ginger.stop()", "verified": "P0 stop channel"},
+  {"id": "voice_02", "phrase": "点头", "action": "nod_once", "python": "ginger.nod()", "verified": "2026-07-30 social action"},
+  {"id": "voice_03", "phrase": "招手", "action": "greet_wave", "python": "ginger.wave()", "verified": "2026-07-30 social action"},
+  {"id": "voice_04", "phrase": "握手", "action": "handshake_right", "python": "ginger.handshake()", "verified": "2026-07-30 social action"},
+  {"id": "voice_05", "phrase": "向前走一点", "action": "manual_pulse_forward", "python": "ginger.move_forward(0.25)", "verified": "requires DGX runtime safety"},
+  {"id": "voice_06", "phrase": "后退一点", "action": "manual_pulse_backward", "python": "ginger.move_backward(0.25)", "verified": "requires DGX runtime safety"},
+  {"id": "voice_07", "phrase": "向左平移一点", "action": "manual_pulse_left", "python": "ginger.strafe_left(0.25)", "verified": "requires DGX runtime safety"},
+  {"id": "voice_08", "phrase": "向右平移一点", "action": "manual_pulse_right", "python": "ginger.strafe_right(0.25)", "verified": "requires DGX runtime safety"},
+  {"id": "voice_09", "phrase": "向左转一点", "action": "manual_rotate_left", "python": "ginger.turn_left(15)", "verified": "requires DGX runtime safety"},
+  {"id": "voice_10", "phrase": "向右转一点", "action": "manual_rotate_right", "python": "ginger.turn_right(15)", "verified": "requires DGX runtime safety"},
+  {"id": "voice_11", "phrase": "抬头", "action": "move_head_pitch_up", "python": "ginger.head_pitch(+10)", "verified": "upper body low risk"},
+  {"id": "voice_12", "phrase": "低头", "action": "move_head_pitch_down", "python": "ginger.head_pitch(-10)", "verified": "upper body low risk"},
+  {"id": "voice_13", "phrase": "看左边", "action": "move_head_yaw_left", "python": "ginger.head_yaw(+20)", "verified": "upper body low risk"},
+  {"id": "voice_14", "phrase": "看右边", "action": "move_head_yaw_right", "python": "ginger.head_yaw(-20)", "verified": "upper body low risk"},
+  {"id": "voice_15", "phrase": "打开右手", "action": "precision_hand_open_right", "python": "ginger.hand_open('right')", "verified": "requires hand interface check"},
+  {"id": "voice_16", "phrase": "右手半握", "action": "precision_hand_close_right_half", "python": "ginger.hand_close('right', 0.5)", "verified": "requires hand interface check"},
+  {"id": "voice_17", "phrase": "打开左手", "action": "precision_hand_open_left", "python": "ginger.hand_open('left')", "verified": "requires hand interface check"},
+  {"id": "voice_18", "phrase": "左手半握", "action": "precision_hand_close_left_half", "python": "ginger.hand_close('left', 0.5)", "verified": "requires hand interface check"},
+  {"id": "voice_19", "phrase": "恢复初始姿态", "action": "restore_home", "python": "ginger.home()", "verified": "requires runtime safety"},
+  {"id": "voice_20", "phrase": "拍照并识别物体", "action": "snapshot_then_yolo", "python": "ginger.snapshot(); ginger.detect()", "verified": "camera and YOLO service"}
+]

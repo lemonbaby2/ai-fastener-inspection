@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 7 章 · 文本清洗、JSON 意图与参数校验</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="topbar"><div class="inner"><div class="brand">GINGER ROBOT · 工程实训课程</div><nav><a href="index.html">课程目录</a><a href="ch08.html">24 条命令</a><a href="ch12.html">课程设计</a></nav></div></header>
+<main class="wrap">
+<header class="chapter-head"><div class="eyebrow">CH 07 · 语音与意图 · 4 学时</div><h1>文本清洗、JSON 意图与参数校验</h1><p>Ginger V10 机器人应用与二次编程工程实训</p></header>
+<section class="section"><h2>1. 学习目标</h2><ol><li>把自然语言稳定映射为结构化意图</li><li>校验参数 JSON 与禁止字段</li><li>处理歧义、未知命令和注入文本</li></ol></section>
+<section class="section"><h2>2. 核心原理</h2><p>二次编程页面只允许业务参数，不接受裸 path、body、token 或密码。平台解析后返回 command_id、slots、confirmation 和 safety。客户端不自行拼接设备 API，也不根据自由文本绕过白名单。</p><div class="flow"><div><b>INPUT</b>设备与数据</div><div><b>PARSE</b>白名单解析</div><div><b>GATE</b>安全校验</div><div><b>EVIDENCE</b>反馈与审计</div></div></section>
+<section class="section"><h2>3. 接口与数据链路</h2><p class="api">POST /api/ai/text，字段 text、execute、source、parameters</p><p>实验记录至少包含时间、device_id、Endpoint、command_id、request_id、执行模式、响应状态和证据文件哈希。真实动作与 dry-run 必须清楚区分。</p></section>
+<section class="section"><h2>4. 工程实验</h2><ol><li>为同一动作编写三种自然语言表达</li><li>输入合法与非法参数 JSON 并比较响应</li><li>测试未知命令、混合命令和提示注入文本</li><li>确认停止词不会被普通动作覆盖</li></ol></section>
+<section class="section"><h2>5. 编程实践</h2><pre class="code">request = {
+  &#x27;text&#x27;: &#x27;打开右手&#x27;,
+  &#x27;execute&#x27;: False,
+  &#x27;source&#x27;: &#x27;secondary_programming&#x27;,
+  &#x27;parameters&#x27;: {&#x27;lesson&#x27;: &#x27;ch07&#x27;}
+}
+print(json.dumps(request, ensure_ascii=False, indent=2))</pre><p class="small">示例仅展示课程调用结构；地址、超时和凭据应通过安全配置管理，不能硬编码秘密信息。</p></section>
+<section class="grid2"><div class="section safety"><h2>6. 安全边界</h2><p>任何未知、混合或越权意图均默认拒绝；客户端不得接受可执行 URL、脚本或凭据字段。</p></div><div class="section deliverable"><h2>7. 验收产物</h2><p>意图同义句集、参数校验用例、拒绝样本和解析报告。</p></div></section>
+
+<section class="section"><h2>8. 随堂测验</h2><ol><li>为什么客户端不能自由拼接设备 API？</li><li>哪些参数字段必须禁止？</li><li>混合命令为什么应默认拒绝？</li></ol></section>
+<section class="section"><h2>9. 课件制作提纲</h2><table><thead><tr><th>页次</th><th>标题</th><th>讲授重点</th></tr></thead><tbody><tr><td>1</td><td>问题与目标</td><td>场景、学习目标、预期证据</td></tr><tr><td>2-3</td><td>系统与原理</td><td>输入、解析、安全门、反馈链路</td></tr><tr><td>4</td><td>接口示例</td><td>请求字段、响应字段、错误处理</td></tr><tr><td>5-7</td><td>实验演示</td><td>准备、dry-run、执行或分析、回读</td></tr><tr><td>8</td><td>安全与异常</td><td>拒绝条件、停止策略、脱敏</td></tr><tr><td>9</td><td>验收</td><td>日志、表格、媒体与 SHA256</td></tr><tr><td>10</td><td>测验与复盘</td><td>三道问题和改进方向</td></tr></tbody></table></section>
+<footer class="chapter-footer"><a href="ch06.html">上一章</a><a href="index.html">返回目录</a><a href="ch08.html">下一章</a></footer>
+</main></body></html>

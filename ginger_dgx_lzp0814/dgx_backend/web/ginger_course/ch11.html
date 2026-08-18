@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 11 章 · VLM 场景理解、提示词与证据对齐</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="topbar"><div class="inner"><div class="brand">GINGER ROBOT · 工程实训课程</div><nav><a href="index.html">课程目录</a><a href="ch08.html">24 条命令</a><a href="ch12.html">课程设计</a></nav></div></header>
+<main class="wrap">
+<header class="chapter-head"><div class="eyebrow">CH 11 · 视觉与多模态 · 5 学时</div><h1>VLM 场景理解、提示词与证据对齐</h1><p>Ginger V10 机器人应用与二次编程工程实训</p></header>
+<section class="section"><h2>1. 学习目标</h2><ol><li>构造可验证的场景理解问题</li><li>把 VLM 描述与图像、检测框和时间戳对齐</li><li>识别幻觉、不确定性和证据缺失</li></ol></section>
+<section class="section"><h2>2. 核心原理</h2><p>VLM 适合生成场景摘要与问答，但输出必须能回到具体图像和时间点。课程要求提示词包含观察范围和输出格式，不要求模型推断看不到的信息。VLM 结论与 YOLO 结果冲突时，以原始图像和人工复核为准。</p><div class="flow"><div><b>INPUT</b>设备与数据</div><div><b>PARSE</b>白名单解析</div><div><b>GATE</b>安全校验</div><div><b>EVIDENCE</b>反馈与审计</div></div></section>
+<section class="section"><h2>3. 接口与数据链路</h2><p class="api">VLM 模型健康、场景理解请求、模型调用日志</p><p>实验记录至少包含时间、device_id、Endpoint、command_id、request_id、执行模式、响应状态和证据文件哈希。真实动作与 dry-run 必须清楚区分。</p></section>
+<section class="section"><h2>4. 工程实验</h2><ol><li>针对同一图像编写开放式与结构化提示词</li><li>要求输出对象、位置、置信说明和证据限制</li><li>比较 VLM 描述与 YOLO 检测结果</li><li>标注幻觉、遗漏与无法判断三类结果</li></ol></section>
+<section class="section"><h2>5. 编程实践</h2><pre class="code">prompt = &#x27;&#x27;&#x27;只根据输入图像回答。输出 JSON：
+objects、relative_positions、uncertainties、evidence_limits。
+看不清时写 unknown，不补充图像外信息。&#x27;&#x27;&#x27;</pre><p class="small">示例仅展示课程调用结构；地址、超时和凭据应通过安全配置管理，不能硬编码秘密信息。</p></section>
+<section class="grid2"><div class="section safety"><h2>6. 安全边界</h2><p>VLM 输出不得作为未经确认的动作参数；涉及人员、危险物或不确定场景时必须人工复核。</p></div><div class="section deliverable"><h2>7. 验收产物</h2><p>提示词版本、VLM JSON、YOLO 对照和证据限制说明。</p></div></section>
+<section class='section'><h2>项目模型证据</h2><img class='visual' src='assets/model_artifact_footprint_v10.png' alt='V10 模型评估图'><p class='small'>图表来自当前 V10 项目模型评估产物，随课程包离线分发。</p></section>
+<section class="section"><h2>8. 随堂测验</h2><ol><li>什么是 VLM 幻觉？</li><li>为什么提示词要要求 evidence_limits？</li><li>VLM 与检测结果冲突时如何处理？</li></ol></section>
+<section class="section"><h2>9. 课件制作提纲</h2><table><thead><tr><th>页次</th><th>标题</th><th>讲授重点</th></tr></thead><tbody><tr><td>1</td><td>问题与目标</td><td>场景、学习目标、预期证据</td></tr><tr><td>2-3</td><td>系统与原理</td><td>输入、解析、安全门、反馈链路</td></tr><tr><td>4</td><td>接口示例</td><td>请求字段、响应字段、错误处理</td></tr><tr><td>5-7</td><td>实验演示</td><td>准备、dry-run、执行或分析、回读</td></tr><tr><td>8</td><td>安全与异常</td><td>拒绝条件、停止策略、脱敏</td></tr><tr><td>9</td><td>验收</td><td>日志、表格、媒体与 SHA256</td></tr><tr><td>10</td><td>测验与复盘</td><td>三道问题和改进方向</td></tr></tbody></table></section>
+<footer class="chapter-footer"><a href="ch10.html">上一章</a><a href="index.html">返回目录</a><a href="ch12.html">下一章</a></footer>
+</main></body></html>

@@ -1,0 +1,34 @@
+{
+  "server": {"host": "0.0.0.0", "port": 8877, "jetson_ip": "192.168.1.203", "robot_ip": "192.168.1.200"},
+  "robot": {
+    "base_urls": ["http://127.0.0.1:8890"],
+    "state_bridge_urls": ["http://127.0.0.1:8890", "http://127.0.0.1:8767"],
+    "bridge_poll_interval_s": 0.1,
+    "bridge_primary_timeout_s": 0.8,
+    "bridge_fallback_timeout_s": 3.0,
+    "read_timeout_s": 8,
+    "action_timeout_s": 30,
+    "poll_endpoints": [
+      {"name": "health", "path": "/api/health", "timeout_s": 3, "interval_s": 5, "stale_after_s": 15},
+      {"name": "state", "path": "/api/state", "timeout_s": 3, "interval_s": 2, "stale_after_s": 6},
+      {"name": "slam", "path": "/api/slam/status", "timeout_s": 3, "interval_s": 5, "stale_after_s": 15}
+    ]
+  },
+  "safety": {"state_ttl_s": 0.8, "joint_ttl_s": 0.8, "odom_ttl_s": 0.8, "map_ttl_s": 120.0},
+  "lidar": {"model_hint": "RPLIDAR 2D /scan", "expected_topic": "/scan", "expected_frame": "laser", "max_scan_age_s": 0.8, "min_points": 30},
+  "camera": {"default_camera": "front", "sources": []},
+  "ai": {
+    "command_url": "http://127.0.0.1:18091",
+    "sensevoice_url": "http://127.0.0.1:7860",
+    "whisper_url": "",
+    "transcription_engine": "sensevoice",
+    "vision_url": "",
+    "vision_cameras": [],
+    "vision_interval_s": 0.1,
+    "vision_timeout_s": 2,
+    "vision_confidence": 0.25
+  },
+  "media": {"storage_root": "/data", "record_fps": 10, "max_record_duration_s": 1800},
+  "audit": {"task_log": "/data/logs/tasks.jsonl", "event_log": "/data/logs/events.jsonl"},
+  "course": {"ideas_log": "/data/course/ideas.jsonl"}
+}

@@ -1,0 +1,980 @@
+{
+ "schema_version": "ginger_social_template_calibration_v0.1",
+ "control_boundary": {
+  "template_executes_only_after_confirmation": true,
+  "publishes_ros": false,
+  "publishes_cmd_vel": false,
+  "requires_human_confirmation": true,
+  "requires_operator_present": true,
+  "requires_estop_ready": true
+ },
+ "templates": [
+  {
+   "template": "nod_once",
+   "command_id": "nod",
+   "intent": "head",
+   "calibrated": true,
+   "risk_level": "low",
+   "allowed_motion_scope": [
+    "head_only"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "arms",
+    "gripper"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/206.csv",
+    "arm_scale": 0.6,
+    "speed_scale": 1.0,
+    "prep_sec": 1.0,
+    "hold_sec": 0.0,
+    "return_sec": 1.0,
+    "duration_sec": 4.3,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [
+    "206.csv 点头已用 head_pos_controller 实测（0.6 幅度，neck_pitch 0.317 rad，回位正常）。"
+   ],
+   "evidence": {
+    "reviewer": "",
+    "reviewed_at": "",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "nod_once 使用动作库 206.csv（纯 neck_pitch 点头），arm_scale=0.6，2026-08-12 实测通过。"
+   }
+  },
+  {
+   "template": "greet_wave",
+   "command_id": "greet",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_handup_motion",
+    "right_wrist_wave_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "left_arm",
+    "gripper_force",
+    "person_contact"
+   ],
+   "candidate_endpoint": "ros:/ginger/body_pos_controller/command",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/handup.csv",
+    "arm_scale": 1.0,
+    "wrist_yaw_amplitude_rad": 0.25,
+    "wrist_cycles": 3
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [
+    "Bind calibrated template into dashboard language execution.",
+    "Confirm final voice-triggered execution from UI."
+   ],
+   "evidence": {
+    "reviewer": "operator",
+    "reviewed_at": "2026-07-30T15:30:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "Operator accepted the action name as 招手. Handup right-arm motion restored to 100% amplitude plus right_wrist_yaw +/-0.25 rad, 3 cycles."
+   }
+  },
+  {
+   "template": "handshake_right",
+   "command_id": "handshake",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "high",
+   "allowed_motion_scope": [
+    "right_arm_in_place_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "gripper_force",
+    "person_targeting",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/handshake.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.15,
+    "prep_sec": 2.0,
+    "hold_sec": 5.0,
+    "return_sec": 1.6,
+    "duration_sec": 10.1,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [
+    "Confirm whether future hand contact should add force/torque sensing; current template does not close gripper."
+   ],
+   "evidence": {
+    "reviewer": "operator",
+    "reviewed_at": "2026-07-30T16:55:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "100% handshake.csv right-arm motion on robot_02; pure in-place motion, no person targeting, no speech."
+   }
+  },
+  {
+   "template": "hello",
+   "command_id": "hello",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_hello_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "left_arm",
+    "gripper_force",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/hello.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 0.0,
+    "return_sec": 1.5,
+    "duration_sec": 9.5,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-11T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "hello.csv right-arm motion on robot_02, pure in-place, no speech."
+   }
+  },
+  {
+   "template": "vposeright",
+   "command_id": "vposeright",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_vpose_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "left_arm",
+    "gripper_force",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/vposeright.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 1.0,
+    "return_sec": 1.5,
+    "duration_sec": 11.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-11T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "vposeright.csv right-arm motion on robot_02, pure in-place, no speech."
+   }
+  },
+  {
+   "template": "vposeleft",
+   "command_id": "vposeleft",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_vpose_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "left_arm",
+    "gripper_force",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/vposeleft.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 1.0,
+    "return_sec": 1.5,
+    "duration_sec": 11.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-11T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "vposeleft.csv right-arm motion on robot_02, pure in-place, no speech."
+   }
+  },
+  {
+   "template": "welcome",
+   "command_id": "welcome",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_welcome_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "left_arm",
+    "gripper_force",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/welcome.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 0.0,
+    "return_sec": 1.5,
+    "duration_sec": 6.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-11T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "welcome.csv right-arm motion on robot_02, pure in-place, no speech."
+   }
+  },
+  {
+   "template": "bye",
+   "command_id": "bye",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_bye_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "left_arm",
+    "gripper_force",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/bye.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 0.0,
+    "return_sec": 1.5,
+    "duration_sec": 10.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-11T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "bye.csv right-arm motion on robot_02, pure in-place, no speech."
+   }
+  },
+  {
+   "template": "fistbump",
+   "command_id": "fistbump",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_fistbump_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "left_arm",
+    "gripper_force",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/fistbump.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 1.0,
+    "return_sec": 1.5,
+    "duration_sec": 14.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-11T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "fistbump.csv right-arm motion on robot_02, pure in-place, no speech."
+   }
+  },
+  {
+   "template": "bow",
+   "command_id": "bow",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "left_arm",
+    "trunk",
+    "neck",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/bow.csv",
+    "arm_scale": 0.8,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 0.0,
+    "return_sec": 1.5,
+    "duration_sec": 12.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "bow.csv 全身鞠躬，多关节执行器播放（腰+双臂），arm_scale=0.8 试播；头部通道待查。"
+   }
+  },
+  {
+   "template": "claps",
+   "command_id": "claps",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_motion",
+    "left_arm_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "trunk",
+    "neck",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/claps.csv",
+    "arm_scale": 0.6,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 0.0,
+    "return_sec": 1.5,
+    "duration_sec": 10.5,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "claps.csv 双臂鼓掌，多关节执行器（右+左臂），arm_scale=0.6 试播。"
+   }
+  },
+  {
+   "template": "hug",
+   "command_id": "hug",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_motion",
+    "left_arm_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/hug.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 0.0,
+    "return_sec": 1.5,
+    "duration_sec": 15.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "hug.csv 双臂拥抱，多关节执行器，arm_scale=1.0（原幅度，用户要求不调）。"
+   }
+  },
+  {
+   "template": "groupphoto",
+   "command_id": "groupphoto",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_motion",
+    "left_arm_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/groupphoto.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 0.0,
+    "return_sec": 1.5,
+    "duration_sec": 12.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "groupphoto.csv 合影姿势，多关节执行器，arm_scale=1.0（原幅度）。"
+   }
+  },
+  {
+   "template": "please",
+   "command_id": "please",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_motion",
+    "left_arm_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/please.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 0.4,
+    "prep_sec": 1.5,
+    "hold_sec": 0.0,
+    "return_sec": 1.5,
+    "duration_sec": 19.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "please.csv 请/邀请手势，多关节执行器，arm_scale=1.0，speed_scale=0.4（用户确认采用 0.4 倍速）。"
+   }
+  },
+  {
+   "template": "handsup",
+   "command_id": "handsup",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "right_arm_motion",
+    "left_arm_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/handsup.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.5,
+    "hold_sec": 0.0,
+    "return_sec": 1.5,
+    "duration_sec": 12.0,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "arm_area_clear",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "handsup.csv 举手，多关节执行器，arm_scale=1.0，speed_scale=1.0（原幅度原速试播）。"
+   }
+  },
+  {
+   "template": "nodright",
+   "command_id": "nodright",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "head_only"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "arms",
+    "trunk",
+    "gripper"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/207.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.0,
+    "hold_sec": 0.0,
+    "return_sec": 1.0,
+    "duration_sec": 6.3,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "207.csv 向右点头（neck_yaw 负向+neck_pitch），arm_scale=1.0 全幅度，用户确认采用。"
+   }
+  },
+  {
+   "template": "nodleft",
+   "command_id": "nodleft",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "head_only"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "arms",
+    "trunk",
+    "gripper"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/208.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.0,
+    "hold_sec": 0.0,
+    "return_sec": 1.0,
+    "duration_sec": 6.3,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "208.csv 向左点头（neck_yaw 正向+neck_pitch），arm_scale=1.0 全幅度，2026-08-12 待演示。"
+   }
+  },
+  {
+   "template": "bend",
+   "command_id": "bend",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "trunk_motion"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "arms",
+    "head",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/214.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.0,
+    "prep_sec": 1.0,
+    "hold_sec": 0.0,
+    "return_sec": 1.0,
+    "duration_sec": 7.2,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "214.csv 弯腰（lumbar_pitch 0.436 rad），arm_scale=1.0；执行器不含 knee，只弯腰不屈膝。"
+   }
+  },
+  {
+   "template": "shake",
+   "command_id": "shake",
+   "intent": "gesture",
+   "calibrated": true,
+   "risk_level": "medium",
+   "allowed_motion_scope": [
+    "head_only"
+   ],
+   "forbidden_motion_scope": [
+    "base",
+    "trunk",
+    "person_contact"
+   ],
+   "candidate_endpoint": "/api/tasks/submit",
+   "candidate_payload": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/motion1_js.csv",
+    "arm_scale": 0.6,
+    "speed_scale": 1.0,
+    "prep_sec": 1.0,
+    "hold_sec": 0.0,
+    "return_sec": 1.0,
+    "duration_sec": 7.1,
+    "speech": {
+     "enabled": false
+    }
+   },
+   "required_safety_rules": [
+    "fresh_joints",
+    "template_calibrated",
+    "no_estop"
+   ],
+   "open_questions": [],
+   "evidence": {
+    "reviewer": "codex",
+    "reviewed_at": "2026-08-12T00:00:00+0800",
+    "video_paths": [],
+    "state_log_paths": [],
+    "notes": "motion1_js.csv 纯摇头（neck_yaw 1.699 rad 全幅，手臂几乎不动），arm_scale=0.6 试播。"
+   }
+  }
+ ],
+ "actions": {
+  "nod_once": {
+   "calibrated": true,
+   "calibrated_at": "2026-07-30T14:19:44+0800",
+   "calibration_status": "accepted_by_operator",
+   "operator_observation": "0.25 rad nod amplitude accepted",
+   "risk_level": "low_head_only",
+   "controller": "body_pos_controller",
+   "joint_topic": "/ginger/joint_states",
+   "command_topic": "/ginger/body_pos_controller/command",
+   "method": "preserve_current_head_joints_and_set_neck_pitch",
+   "template": {
+    "joint": "neck_pitch",
+    "amplitude_rad": 0.25,
+    "down_duration_sec": 3.0,
+    "return_target_rad": 0.0,
+    "return_duration_sec": 3.0,
+    "preserve_joints": [
+     "neck_yaw",
+     "neck_roll"
+    ],
+    "moves_base": false,
+    "moves_arms": false,
+    "requires_person": false
+   },
+   "last_test": {
+    "ok": true,
+    "observed_by_operator": true,
+    "target_pitch_rad": 0.25,
+    "post_pitch_rad": 0.25267006727227104,
+    "final_pitch_rad": -0.00010652644178602431
+   }
+  },
+  "greet_wave": {
+   "calibrated": true,
+   "calibrated_at": "2026-07-30T15:30:00+0800",
+   "calibration_status": "accepted_by_operator",
+   "operator_observation": "Action named 招手. 100% handup amplitude requested after successful language-control test; wrist wave added and accepted.",
+   "risk_level": "medium_right_arm",
+   "controller": "body_pos_controller",
+   "state_topic": "/ginger/body_pos_controller/state",
+   "command_topic": "/ginger/body_pos_controller/command",
+   "method": "play_scaled_handup_right_arm_subset_with_wrist_yaw_wave",
+   "template": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/handup.csv",
+    "arm_joints": [
+     "right_shoulder_pitch",
+     "right_shoulder_roll",
+     "right_elbow_yaw",
+     "right_elbow_pitch"
+    ],
+    "wrist_joint": "right_wrist_yaw",
+    "arm_scale": 1.0,
+    "speed_scale": 1.35,
+    "wrist_yaw_amplitude_rad": 0.25,
+    "wrist_cycles": 3,
+    "wrist_start_fraction": 0.38,
+    "wrist_end_fraction": 0.92,
+    "hand_open_start_fraction": 0.3,
+    "hand_open_end_fraction": 0.88,
+    "duration_sec": 10.77,
+    "neutral_pose": {
+     "right_shoulder_pitch": -0.0504,
+     "right_shoulder_roll": 0.1477,
+     "right_elbow_yaw": -0.0003,
+     "right_elbow_pitch": 0.0398,
+     "right_wrist_yaw": 0.0031,
+     "right_wrist_pitch": 0.04,
+     "right_wrist_roll": 0.0048,
+     "right_index": 0.697,
+     "right_middle": 0.7018,
+     "right_pinky": 0.5975,
+     "right_ring": 0.702,
+     "right_thumb": 0.6987
+    },
+    "hand_open_pose": {
+     "right_index": 0.0,
+     "right_middle": 0.0,
+     "right_pinky": 0.0,
+     "right_ring": 0.0,
+     "right_thumb": 0.0
+    },
+    "speech": {
+     "enabled": true,
+     "text": "你好",
+     "audio_uri": "file:///sdcard/cloudminds/actions/codex/nihao.mp3",
+     "trigger_fraction": 0.32,
+     "playback_method": "android_intent_view_audio_mp3"
+    },
+    "moves_base": false,
+    "moves_left_arm": false,
+    "requires_person": false
+   },
+   "last_test": {
+    "ok": true,
+    "observed_by_operator": true,
+    "arm_scale": 1.0,
+    "wrist_yaw_amplitude_rad": 0.25,
+    "wrist_cycles": 3
+   }
+  },
+  "handshake_right": {
+   "calibrated": true,
+   "calibrated_at": "2026-07-30T16:55:00+0800",
+   "calibration_status": "accepted_by_operator_rule_update",
+   "operator_observation": "Handshake executes the fixed in-place right-arm template, holds for 5 seconds, then lowers the arm back to natural pose. No person search, targeting, speech, or contact logic is used.",
+   "risk_level": "high_right_arm_in_place",
+   "controller": "body_pos_controller",
+   "state_topic": "/ginger/body_pos_controller/state",
+   "command_topic": "/ginger/body_pos_controller/command",
+   "method": "play_scaled_handshake_right_arm_subset_hold_then_return",
+   "template": {
+    "source_csv": "/vendor/ginger_robot/install/share/robot_animation/files/handshake.csv",
+    "arm_scale": 1.0,
+    "speed_scale": 1.15,
+    "prep_sec": 2.0,
+    "hold_sec": 5.0,
+    "return_sec": 1.6,
+    "duration_sec": 10.05,
+    "person_search": {
+     "enabled": false,
+     "required": false,
+     "fallback": "disabled"
+    },
+    "speech": {
+     "enabled": false,
+     "text": "你好",
+     "audio_uri": "file:///sdcard/cloudminds/actions/codex/nihao.mp3",
+     "trigger_fraction": 0.35,
+     "playback_method": "android_intent_view_audio_mp3_force_restart"
+    },
+    "moves_base": false,
+    "moves_left_arm": false,
+    "requires_person": false,
+    "returns_to_natural_pose": true
+   },
+   "last_test": {
+    "ok": true,
+    "observed_by_operator": true,
+    "arm_scale": 1.0,
+    "hold_sec": 5.0,
+    "returns_to_natural_pose": true
+   }
+  }
+ },
+ "vision_mode": {
+  "mode": "social_template_light_robot_vision",
+  "robot_vision_launch_stopped": true,
+  "onboard_object_face_detection_disabled": true,
+  "dgx_yolo_is_external_detection_source": true,
+  "camera_sources": [
+   "front",
+   "sence"
+  ],
+  "note": "For social template calibration, use the 2D camera bridge plus DGX YOLO. Restore robot_vision launch for OEM face/object/3D vision features.",
+  "updated_at": "2026-07-30T14:19:44+0800"
+ }
+}

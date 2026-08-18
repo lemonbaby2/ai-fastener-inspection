@@ -1,0 +1,54 @@
+name: ginger-robot02
+
+services:
+  runtime:
+    image: ros:noetic-ros-base-focal
+    container_name: ginger-robot02-runtime
+    restart: unless-stopped
+    init: true
+    network_mode: host
+    command: ["bash", "-lc", "source /opt/ros/noetic/setup.bash && exec sleep infinity"]
+    environment:
+      ROBOT_ID: robot_02
+      ROS_MASTER_URI: http://192.168.1.200:11311
+      ROS_IP: 192.168.1.241
+    volumes:
+      - /home/nvidia/ginger-fleet/robot_02:/robot-data
+      - /home/nvidia/ai-server/models:/shared-models:ro
+      - /home/nvidia/ai-server/datasets:/shared-datasets:ro
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    pids_limit: 256
+    mem_limit: 1g
+
+  camera-bridge:
+    image: local/ros-camera-bridge:2026-07
+    container_name: ginger-robot02-camera-bridge
+    restart: unless-stopped
+    init: true
+    network_mode: host
+    command: ["bash", "-lc", "source /opt/ros/noetic/setup.bash && python3 /app/robot02_multicamera_bridge.py"]
+    environment:
+      ROBOT_ID: robot_02
+      ROS_MASTER_URI: http://192.168.1.200:11311
+      ROS_IP: 192.168.1.241
+      CAMERA_BRIDGE_PORT: "8866"
+      CAMERA_MAX_AGE_S: "2.0"
+      JPEG_QUALITY: "78"
+      RGB_TOPIC: /camera/rgb/image_raw
+      # Astra RGB and IR/depth endpoints are mutually exclusive on this unit.
+      # Keep RGB stable; switch profiles only after a camera-driver mode test.
+      IR_TOPIC: ""
+      DEPTH_TOPIC: ""
+      FRONT_TOPIC: ""
+      SENCE_TOPIC: ""
+      BACK_TOPIC: ""
+    volumes:
+      - ./robot02_multicamera_bridge.py:/app/robot02_multicamera_bridge.py:ro
+      - /home/nvidia/ginger-fleet/robot_02:/robot-data
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    pids_limit: 256
+    mem_limit: 2g
+
+networks: {}

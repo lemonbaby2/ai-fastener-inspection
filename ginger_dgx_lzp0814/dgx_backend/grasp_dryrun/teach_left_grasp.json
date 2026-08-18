@@ -1,0 +1,30 @@
+{
+ "joints": [
+  "left_shoulder_pitch", 
+  "left_shoulder_roll", 
+  "left_elbow_yaw", 
+  "left_elbow_pitch", 
+  "left_wrist_yaw", 
+  "left_wrist_pitch", 
+  "left_wrist_roll", 
+  "left_index", 
+  "left_middle", 
+  "left_pinky", 
+  "left_ring", 
+  "left_thumb"
+ ], 
+ "positions": [
+  -1.0472108491385566, 
+  -0.005621932965257433, 
+  -1.5358236691616483, 
+  -2.130528835720486e-05, 
+  1.3915975196275499, 
+  -0.33995940962267757, 
+  -0.1408700830503081, 
+  0.4475388872314453, 
+  0.5625874443603516, 
+  0.7002622177246094, 
+  0.6795534774414063, 
+  0.4605777237060547
+ ]
+}

@@ -1,0 +1,155 @@
+{
+  "generated_at": "2026-08-07T19:30:00+08:00",
+  "scope": "DGX Spark 192.168.1.217 and requested Jetson 192.168.1.87",
+  "topology": {
+    "dgx": "reachable; dashboard and model services online; RJ45 enP7s7 NO-CARRIER",
+    "ginger_01": "expected behind DGX; robot web/state bridge offline",
+    "jetson_87": "unreachable from PC and DGX; no deployment claim",
+    "ginger_02": "192.168.1.200 ping and SSH reachable from DGX; ports 8765/8767 refused"
+  },
+  "evaluations": [
+    {
+      "name": "Direction parser before V10",
+      "task": "Mandarin navigation intent + direction",
+      "host": "DGX 192.168.1.217:18081",
+      "format": "TensorRT v5 + TorchScript gate",
+      "sample_size": 8,
+      "metric": "exact match",
+      "value": 0.0,
+      "latency_ms": 9.0,
+      "status": "verified",
+      "note": "Correct UTF-8 retest; most navigation commands were misclassified as pick."
+    },
+    {
+      "name": "Direction parser V10",
+      "task": "Mandarin navigation intent + direction",
+      "host": "DGX 192.168.1.217:18081",
+      "format": "Auditable lexical whitelist + TensorRT fallback",
+      "sample_size": 8,
+      "metric": "exact match",
+      "value": 1.0,
+      "latency_ms": 0.097,
+      "status": "verified",
+      "note": "8/8 is a small regression set, not a general language-model accuracy claim; navigation still requires confirmation and safety gates."
+    },
+    {
+      "name": "Jetson direction parser historical",
+      "task": "Direction smoke test",
+      "host": "Jetson 192.168.1.78 historical",
+      "format": "TensorRT",
+      "sample_size": 8,
+      "metric": "exact match",
+      "value": 0.25,
+      "latency_ms": null,
+      "status": "historical-small-sample",
+      "note": "This is not Jetson .87. V10 must be rebuilt and retested on the target Jetson."
+    },
+    {
+      "name": "YOLO ball student",
+      "task": "red/blue/yellow ball detection",
+      "host": "DGX artifact",
+      "format": "YOLOv5n TensorRT/ONNX",
+      "sample_size": 180,
+      "metric": "mAP50",
+      "value": 0.953,
+      "latency_ms": null,
+      "status": "historical-small-sample",
+      "note": "Precision 0.965, recall 0.967, mAP50-95 0.740; limited to three ball colors at 224 input."
+    },
+    {
+      "name": "YOLO general objects",
+      "task": "COCO 80-class detection",
+      "host": "DGX 192.168.1.217:7861",
+      "format": "YOLOv5s PT/ONNX",
+      "sample_size": null,
+      "metric": "local validation",
+      "value": null,
+      "latency_ms": null,
+      "status": "service-online-unvalidated",
+      "note": "Service is online with 80 COCO classes. Current cameras are offline/stale, so no live local accuracy was measured."
+    },
+    {
+      "name": "SenseVoice AISHELL-1",
+      "task": "Mandarin ASR",
+      "host": "historical DGX test",
+      "format": "SenseVoiceSmall PT",
+      "sample_size": 20,
+      "metric": "CER",
+      "value": 0.2102,
+      "latency_ms": null,
+      "status": "historical-small-sample",
+      "note": "CER lower is better; service health is currently online."
+    },
+    {
+      "name": "SenseVoice ST-CMDS",
+      "task": "Mandarin ASR",
+      "host": "historical DGX test",
+      "format": "SenseVoiceSmall PT",
+      "sample_size": 20,
+      "metric": "CER",
+      "value": 0.1638,
+      "latency_ms": null,
+      "status": "historical-small-sample",
+      "note": "CER lower is better; Cantonese and English still require dedicated held-out sets."
+    },
+    {
+      "name": "Qwen3-VL 2B",
+      "task": "VLM",
+      "host": "DGX file inventory",
+      "format": "safetensors",
+      "sample_size": null,
+      "metric": "accuracy",
+      "value": null,
+      "latency_ms": null,
+      "status": "file-only",
+      "note": "4.26 GB artifact found; no served endpoint or Ginger validation set was verified."
+    },
+    {
+      "name": "EdgeVLA small",
+      "task": "VLA planning",
+      "host": "DGX 192.168.1.217:18082",
+      "format": "PT/safetensors",
+      "sample_size": null,
+      "metric": "closed-loop success",
+      "value": null,
+      "latency_ms": null,
+      "status": "shadow-only",
+      "note": "Gateway is healthy but OpenDriveVLA adapter is not loaded and cmd_vel publishing is disabled."
+    },
+    {
+      "name": "GMapping/RViz",
+      "task": "2D LiDAR SLAM",
+      "host": "Jetson .78 historical image",
+      "format": "ROS 2 container",
+      "sample_size": null,
+      "metric": "ATE/map quality",
+      "value": null,
+      "latency_ms": null,
+      "status": "not-live-on-target",
+      "note": "Container image existed on .78; .87 is unreachable and no live /scan or map was available."
+    },
+    {
+      "name": "FAST-LIVO2 / 3DGS",
+      "task": "LiDAR-inertial odometry / reconstruction",
+      "host": "requested stack",
+      "format": "not verified",
+      "sample_size": null,
+      "metric": "ATE/render FPS",
+      "value": null,
+      "latency_ms": null,
+      "status": "not-installed-validated",
+      "note": "No validated installation, synchronized dataset, calibration, or result was found."
+    }
+  ],
+  "artifacts": [
+    {"name": "Qwen3-VL 2B", "size_gb": 4.255, "target": "DGX only until INT4 validation"},
+    {"name": "MiniCPM-V 4.6", "size_gb": 2.603, "target": "DGX only"},
+    {"name": "Qwen2.5 3B Q4", "size_gb": 1.930, "target": "Jetson candidate after memory test"},
+    {"name": "SenseVoiceSmall", "size_gb": 0.936, "target": "Jetson candidate"},
+    {"name": "EdgeVLA smoke", "size_gb": 0.564, "target": "shadow-only"},
+    {"name": "Whisper small", "size_gb": 0.483, "target": "Jetson candidate"},
+    {"name": "YOLOv5s ONNX", "size_gb": 0.0294, "target": "Jetson TensorRT rebuild"},
+    {"name": "Ball student TRT", "size_gb": 0.0080, "target": "Jetson TensorRT rebuild"},
+    {"name": "Command TensorRT", "size_gb": 0.0021, "target": "Jetson TensorRT rebuild"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "policy": "learning models are advisory until simulation, replay, shadow and human approval gates pass",
+  "candidates": [
+    {"family":"sequence_baseline","algorithms":["persistence","MLP","TCN","LSTM","Transformer"],"runtime":"DGX","deployment":"offline","metrics":["rollout_rmse","constraint_violation_rate","p95_ms"]},
+    {"family":"world_model","algorithms":["RSSM","latent_dynamics"],"runtime":"DGX","deployment":"offline_shadow","metrics":["350_step_rmse","NLL","calibration","p99_ms"]},
+    {"family":"state_estimation","algorithms":["Kalman","EKF","LSTM_memory","ensemble"],"runtime":"DGX+robot_state_bridge","deployment":"read_only","metrics":["NIS","NEES","CRPS","OOD_AUROC"]},
+    {"family":"black_box_optimization","algorithms":["random_search","CMA-ES","Bayesian_Optimization"],"runtime":"DGX","deployment":"simulation_only","metrics":["best_score_at_budget","wall_time","seed_variance"]},
+    {"family":"model_based_control","algorithms":["LQR","MPC","CEM"],"runtime":"DGX","deployment":"shadow_then_limited","metrics":["success_rate","constraint_violations","solve_timeout_rate"]},
+    {"family":"reinforcement_learning","algorithms":["PPO","SAC","TD3"],"runtime":"MuJoCo+Isaac_Lab","deployment":"simulation_only","metrics":["success_rate","collision_rate","energy","worst_case_return","p99_ms"]},
+    {"family":"imitation_learning","algorithms":["BC","DAgger","ACT","Diffusion_Policy","IQL"],"runtime":"DGX","deployment":"offline_shadow","metrics":["task_success","intervention_rate","OOD_success","p99_ms"]},
+    {"family":"VLA","algorithms":["OpenVLA_candidate","lightweight_LoRA","VLA_Gateway_1_0"],"runtime":"DGX","deployment":"shadow_only","metrics":["grounding_accuracy","rejection_accuracy","unsafe_plan_rate","p99_ms"]}
+  ],
+  "promotion_gates": [
+    "reproducible_three_seed_result",
+    "independent_test_set",
+    "no_test_leakage",
+    "simulation_collision_gate",
+    "offline_replay_gate",
+    "shadow_mode_gate",
+    "latency_budget_gate",
+    "ood_rejection_gate",
+    "human_safety_approval",
+    "task_orchestrator_only",
+    "physical_estop_supervision"
+  ]
+}
+

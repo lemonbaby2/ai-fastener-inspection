@@ -1,0 +1,1075 @@
+[
+  {
+    "command_id": "stop",
+    "intent": "stop",
+    "zh_examples": [
+      "停止",
+      "停下",
+      "不要动"
+    ],
+    "yue_examples": [
+      "停低",
+      "唔好郁",
+      "企定"
+    ],
+    "en_examples": [
+      "stop",
+      "halt",
+      "do not move"
+    ],
+    "slots": {},
+    "requires_unlock": false,
+    "requires_confirm": false,
+    "max_speed": 0,
+    "max_duration": 1,
+    "allowed_when_locked": true,
+    "safety_rules": [
+      "stop_priority"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/navigation/cmd",
+      "body": {
+        "command": "stop"
+      }
+    },
+    "dry_run_response": "停止命令可立即执行"
+  },
+  {
+    "command_id": "emergency_stop",
+    "intent": "estop",
+    "zh_examples": [
+      "急停",
+      "紧急停止"
+    ],
+    "yue_examples": [
+      "即刻急停",
+      "紧急停低"
+    ],
+    "en_examples": [
+      "emergency stop",
+      "e stop"
+    ],
+    "slots": {},
+    "requires_unlock": false,
+    "requires_confirm": false,
+    "max_speed": 0,
+    "max_duration": 1,
+    "allowed_when_locked": true,
+    "safety_rules": [
+      "stop_priority"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/safety/estop",
+      "body": {}
+    },
+    "dry_run_response": "急停可在锁定状态执行"
+  },
+  {
+    "command_id": "unlock",
+    "intent": "unlock",
+    "zh_examples": [
+      "解锁",
+      "解锁机器人"
+    ],
+    "yue_examples": [
+      "解锁部机",
+      "开控制锁"
+    ],
+    "en_examples": [
+      "unlock robot",
+      "arm controls"
+    ],
+    "slots": {},
+    "requires_unlock": false,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 0,
+    "allowed_when_locked": true,
+    "safety_rules": [
+      "physical_estop_ready",
+      "area_clear",
+      "operator_present",
+      "fresh_scan"
+    ],
+    "robot_api_mapping": {
+      "kind": "local",
+      "action": "open_arm_dialog"
+    },
+    "dry_run_response": "必须在网页完成现场安全确认"
+  },
+  {
+    "command_id": "lock",
+    "intent": "lock",
+    "zh_examples": [
+      "锁定",
+      "锁定控制"
+    ],
+    "yue_examples": [
+      "锁返部机",
+      "关控制锁"
+    ],
+    "en_examples": [
+      "lock robot",
+      "disarm controls"
+    ],
+    "slots": {},
+    "requires_unlock": false,
+    "requires_confirm": false,
+    "max_speed": 0,
+    "max_duration": 0,
+    "allowed_when_locked": true,
+    "safety_rules": [],
+    "robot_api_mapping": {
+      "kind": "local",
+      "action": "runtime_disarm"
+    },
+    "dry_run_response": "锁定控制不会产生运动"
+  },
+  {
+    "command_id": "turn_left",
+    "intent": "rotate",
+    "zh_examples": [
+      "向左转",
+      "左转"
+    ],
+    "yue_examples": [
+      "转左",
+      "向左转"
+    ],
+    "en_examples": [
+      "turn left",
+      "rotate left"
+    ],
+    "slots": {
+      "direction": "left",
+      "angle_deg": null
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.3,
+    "max_duration": 1.2,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_scan",
+      "fresh_odom",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/manual/pulse",
+      "body": {
+        "linear_x": 0,
+        "linear_y": 0,
+        "angular_z": 0.3,
+        "duration_sec": 0.8,
+        "auto_enable": true
+      }
+    },
+    "dry_run_response": "准备低速左转"
+  },
+  {
+    "command_id": "turn_right",
+    "intent": "rotate",
+    "zh_examples": [
+      "向右转",
+      "右转"
+    ],
+    "yue_examples": [
+      "转右",
+      "向右转"
+    ],
+    "en_examples": [
+      "turn right",
+      "rotate right"
+    ],
+    "slots": {
+      "direction": "right",
+      "angle_deg": null
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.3,
+    "max_duration": 1.2,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_scan",
+      "fresh_odom",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/manual/pulse",
+      "body": {
+        "linear_x": 0,
+        "linear_y": 0,
+        "angular_z": -0.3,
+        "duration_sec": 0.8,
+        "auto_enable": true
+      }
+    },
+    "dry_run_response": "准备低速右转"
+  },
+  {
+    "command_id": "rotate_left_15",
+    "intent": "rotate",
+    "zh_examples": [
+      "原地左转15度",
+      "左转十五度"
+    ],
+    "yue_examples": [
+      "原地转左十五度"
+    ],
+    "en_examples": [
+      "rotate left 15 degrees",
+      "turn left fifteen degrees"
+    ],
+    "slots": {
+      "direction": "left",
+      "angle_deg": 15
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.25,
+    "max_duration": 1.1,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_scan",
+      "fresh_odom",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/manual/pulse",
+      "body": {
+        "linear_x": 0,
+        "linear_y": 0,
+        "angular_z": 0.25,
+        "duration_sec": 1.047,
+        "auto_enable": true
+      }
+    },
+    "dry_run_response": "准备原地左转15度"
+  },
+  {
+    "command_id": "rotate_right_15",
+    "intent": "rotate",
+    "zh_examples": [
+      "原地右转15度",
+      "右转十五度"
+    ],
+    "yue_examples": [
+      "原地转右十五度"
+    ],
+    "en_examples": [
+      "rotate right 15 degrees",
+      "turn right fifteen degrees"
+    ],
+    "slots": {
+      "direction": "right",
+      "angle_deg": 15
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.25,
+    "max_duration": 1.1,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_scan",
+      "fresh_odom",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/manual/pulse",
+      "body": {
+        "linear_x": 0,
+        "linear_y": 0,
+        "angular_z": -0.25,
+        "duration_sec": 1.047,
+        "auto_enable": true
+      }
+    },
+    "dry_run_response": "准备原地右转15度"
+  },
+  {
+    "command_id": "strafe_left",
+    "intent": "strafe",
+    "zh_examples": [
+      "向左平移",
+      "左移"
+    ],
+    "yue_examples": [
+      "向左横移",
+      "左边平移"
+    ],
+    "en_examples": [
+      "strafe left",
+      "move sideways left"
+    ],
+    "slots": {
+      "direction": "left"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.1,
+    "max_duration": 0.5,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_scan",
+      "left_clear",
+      "fresh_odom",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/manual/pulse",
+      "body": {
+        "linear_x": 0,
+        "linear_y": 0.1,
+        "angular_z": 0,
+        "duration_sec": 0.4,
+        "auto_enable": true
+      }
+    },
+    "dry_run_response": "准备低速左移脉冲"
+  },
+  {
+    "command_id": "strafe_right",
+    "intent": "strafe",
+    "zh_examples": [
+      "向右平移",
+      "右移"
+    ],
+    "yue_examples": [
+      "向右横移",
+      "右边平移"
+    ],
+    "en_examples": [
+      "strafe right",
+      "move sideways right"
+    ],
+    "slots": {
+      "direction": "right"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.1,
+    "max_duration": 0.5,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_scan",
+      "right_clear",
+      "fresh_odom",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/manual/pulse",
+      "body": {
+        "linear_x": 0,
+        "linear_y": -0.1,
+        "angular_z": 0,
+        "duration_sec": 0.4,
+        "auto_enable": true
+      }
+    },
+    "dry_run_response": "准备低速右移脉冲"
+  },
+  {
+    "command_id": "move_forward_slow",
+    "intent": "move",
+    "zh_examples": [
+      "低速前进",
+      "慢速向前"
+    ],
+    "yue_examples": [
+      "慢慢行前",
+      "低速向前行"
+    ],
+    "en_examples": [
+      "move forward slowly",
+      "slow forward"
+    ],
+    "slots": {
+      "direction": "forward",
+      "speed": "slow"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.09,
+    "max_duration": 0.5,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_scan",
+      "front_clear",
+      "fresh_odom",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/manual/pulse",
+      "body": {
+        "linear_x": 0.09,
+        "linear_y": 0,
+        "angular_z": 0,
+        "duration_sec": 0.35,
+        "auto_enable": true
+      }
+    },
+    "dry_run_response": "准备低速前进脉冲"
+  },
+  {
+    "command_id": "move_forward_normal",
+    "intent": "move",
+    "zh_examples": [
+      "中速前进",
+      "标准速度前进"
+    ],
+    "yue_examples": [
+      "正常速度行前",
+      "中速向前行"
+    ],
+    "en_examples": [
+      "move forward at normal speed",
+      "normal forward"
+    ],
+    "slots": {
+      "direction": "forward",
+      "speed": "normal"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.16,
+    "max_duration": 0.5,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_scan",
+      "front_clear",
+      "fresh_odom",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/manual/pulse",
+      "body": {
+        "linear_x": 0.16,
+        "linear_y": 0,
+        "angular_z": 0,
+        "duration_sec": 0.35,
+        "auto_enable": true
+      }
+    },
+    "dry_run_response": "准备标准速度前进脉冲"
+  },
+  {
+    "command_id": "start_mapping",
+    "intent": "mapping",
+    "zh_examples": [
+      "开始建图",
+      "启动建图"
+    ],
+    "yue_examples": [
+      "开始画地图",
+      "开建图"
+    ],
+    "en_examples": [
+      "start mapping",
+      "begin slam"
+    ],
+    "slots": {},
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 0,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_scan",
+      "fresh_odom",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/slam/standard/start",
+      "body": {
+        "confirm": "STANDARD_SLAM_OK",
+        "area_m": 20
+      }
+    },
+    "dry_run_response": "准备启动2D LiDAR建图"
+  },
+  {
+    "command_id": "save_map",
+    "intent": "mapping",
+    "zh_examples": [
+      "保存地图",
+      "导出地图"
+    ],
+    "yue_examples": [
+      "保存张地图",
+      "导出地图"
+    ],
+    "en_examples": [
+      "save map",
+      "export map"
+    ],
+    "slots": {
+      "map_name": "dgx_voice_map"
+    },
+    "requires_unlock": false,
+    "requires_confirm": false,
+    "max_speed": 0,
+    "max_duration": 30,
+    "allowed_when_locked": true,
+    "safety_rules": [
+      "map_available"
+    ],
+    "robot_api_mapping": {
+      "kind": "robot",
+      "path": "/api/slam/standard/export",
+      "body": {
+        "map_name": "dgx_voice_map"
+      }
+    },
+    "dry_run_response": "准备保存当前地图"
+  },
+  {
+    "command_id": "start_patrol",
+    "intent": "patrol",
+    "zh_examples": [
+      "开始巡航",
+      "启动巡航"
+    ],
+    "yue_examples": [
+      "开始巡逻",
+      "开巡航"
+    ],
+    "en_examples": [
+      "start patrol",
+      "begin patrol"
+    ],
+    "slots": {},
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.25,
+    "max_duration": 600,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "waypoints_available",
+      "fresh_scan",
+      "fresh_odom",
+      "fresh_map",
+      "valid_tf",
+      "controller_ready"
+    ],
+    "robot_api_mapping": {
+      "kind": "client",
+      "action": "patrol_start"
+    },
+    "dry_run_response": "需要网页航点队列后开始巡航"
+  },
+  {
+    "command_id": "stop_patrol",
+    "intent": "patrol_stop",
+    "zh_examples": [
+      "停止巡航",
+      "取消巡航"
+    ],
+    "yue_examples": [
+      "停巡逻",
+      "取消巡航"
+    ],
+    "en_examples": [
+      "stop patrol",
+      "cancel patrol"
+    ],
+    "slots": {},
+    "requires_unlock": false,
+    "requires_confirm": false,
+    "max_speed": 0,
+    "max_duration": 1,
+    "allowed_when_locked": true,
+    "safety_rules": [
+      "stop_priority"
+    ],
+    "robot_api_mapping": {
+      "kind": "client",
+      "action": "patrol_stop"
+    },
+    "dry_run_response": "停止当前巡航"
+  },
+  {
+    "command_id": "goto_point",
+    "intent": "navigate",
+    "zh_examples": [
+      "去到指定点",
+      "导航到指定点"
+    ],
+    "yue_examples": [
+      "去指定位置",
+      "导航去个点"
+    ],
+    "en_examples": [
+      "go to specified point",
+      "navigate to point"
+    ],
+    "slots": {
+      "x": null,
+      "y": null,
+      "theta": 0
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0.25,
+    "max_duration": 180,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "complete_slots",
+      "fresh_scan",
+      "fresh_odom",
+      "fresh_map",
+      "valid_tf",
+      "controller_ready",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "absolute_navigation"
+    },
+    "dry_run_response": "请提供目标点x和y"
+  },
+  {
+    "command_id": "nod",
+    "intent": "head",
+    "zh_examples": [
+      "点头",
+      "点一下头"
+    ],
+    "yue_examples": [
+      "点头先",
+      "点下头"
+    ],
+    "en_examples": [
+      "nod",
+      "nod your head"
+    ],
+    "slots": {
+      "template": "nod_once"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 5,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "nod_once"
+    },
+    "dry_run_response": "点头模板已标定，需解锁并确认执行"
+  },
+  {
+    "command_id": "greet",
+    "intent": "gesture",
+    "zh_examples": [
+      "打招呼",
+      "挥手打招呼",
+      "招手",
+      "挥手",
+      "招招手",
+      "打个招呼"
+    ],
+    "yue_examples": [
+      "打个招呼",
+      "挥手问好"
+    ],
+    "en_examples": [
+      "say hello",
+      "wave hello"
+    ],
+    "slots": {
+      "template": "greet_wave"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 8,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "arm_area_clear",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "greet_wave"
+    },
+    "dry_run_response": "打招呼模板（greet_wave / handup.csv）已标定，需解锁并确认执行"
+  },
+  {
+    "command_id": "handshake",
+    "intent": "gesture",
+    "zh_examples": [
+      "握手",
+      "和我握手"
+    ],
+    "yue_examples": [
+      "握下手",
+      "同我握手"
+    ],
+    "en_examples": [
+      "shake hands",
+      "handshake"
+    ],
+    "slots": {
+      "template": "handshake_right"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 10,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "arm_area_clear",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "handshake_right"
+    },
+    "dry_run_response": "握手模板（handshake_right / handshake.csv）已标定，原地执行，需解锁并确认"
+  },
+  {
+    "command_id": "welcome",
+    "intent": "gesture",
+    "zh_examples": [
+      "欢迎",
+      "欢迎光临",
+      "说欢迎",
+      "welcome"
+    ],
+    "yue_examples": [
+      "歡迎",
+      "welcome"
+    ],
+    "en_examples": [
+      "welcome",
+      "say welcome"
+    ],
+    "slots": {
+      "template": "welcome"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 10,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "arm_area_clear",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "welcome"
+    },
+    "dry_run_response": "welcome 模板（welcome.csv）已标定，需解锁并确认执行"
+  },
+  {
+    "command_id": "bye",
+    "intent": "gesture",
+    "zh_examples": [
+      "再见",
+      "说再见",
+      "拜拜",
+      "bye"
+    ],
+    "yue_examples": [
+      "再見",
+      "拜拜"
+    ],
+    "en_examples": [
+      "bye",
+      "say goodbye"
+    ],
+    "slots": {
+      "template": "bye"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 12,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "arm_area_clear",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "bye"
+    },
+    "dry_run_response": "bye 模板（bye.csv）已标定，需解锁并确认执行"
+  },
+  {
+    "command_id": "bow",
+    "intent": "gesture",
+    "zh_examples": [
+      "鞠躬",
+      "弯腰鞠躬",
+      "行个礼",
+      "鞠躬礼"
+    ],
+    "yue_examples": [
+      "鞠躬"
+    ],
+    "en_examples": [
+      "bow",
+      "take a bow"
+    ],
+    "slots": {
+      "template": "bow"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 15,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "arm_area_clear",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "bow"
+    },
+    "dry_run_response": "bow 模板已标定（0.6 幅度试播），需解锁并确认执行"
+  },
+  {
+    "command_id": "hug",
+    "intent": "gesture",
+    "zh_examples": [
+      "拥抱",
+      "抱一下",
+      "抱抱",
+      "来个拥抱",
+      "张开双臂"
+    ],
+    "yue_examples": [
+      "揽揽"
+    ],
+    "en_examples": [
+      "hug",
+      "give a hug"
+    ],
+    "slots": {
+      "template": "hug"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 20,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "arm_area_clear",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "hug"
+    },
+    "dry_run_response": "hug 模板已标定（原幅度 1.0），需解锁并确认执行"
+  },
+  {
+    "command_id": "handsup",
+    "intent": "gesture",
+    "zh_examples": [
+      "举手",
+      "举起手",
+      "举高手",
+      "把手举起来",
+      "举起双手",
+      "举手示意"
+    ],
+    "yue_examples": [
+      "舉手"
+    ],
+    "en_examples": [
+      "hands up",
+      "raise hand"
+    ],
+    "slots": {
+      "template": "handsup"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 15,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "arm_area_clear",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "handsup"
+    },
+    "dry_run_response": "handsup 模板已标定（原幅度 1.0），需解锁并确认执行"
+  },
+  {
+    "command_id": "nodright",
+    "intent": "gesture",
+    "zh_examples": [
+      "向右点头",
+      "往右点头",
+      "向右边点头",
+      "右转头点头"
+    ],
+    "yue_examples": [
+      "向右點頭"
+    ],
+    "en_examples": [
+      "nod to the right",
+      "turn right and nod"
+    ],
+    "slots": {
+      "template": "nodright"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 10,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "nodright"
+    },
+    "dry_run_response": "nodright 模板已标定，需解锁并确认执行"
+  },
+  {
+    "command_id": "nodleft",
+    "intent": "gesture",
+    "zh_examples": [
+      "向左点头",
+      "往左点头",
+      "向左边点头",
+      "左转头点头"
+    ],
+    "yue_examples": [
+      "向左點頭"
+    ],
+    "en_examples": [
+      "nod to the left",
+      "turn left and nod"
+    ],
+    "slots": {
+      "template": "nodleft"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 10,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "nodleft"
+    },
+    "dry_run_response": "nodleft 模板已标定，需解锁并确认执行"
+  },
+  {
+    "command_id": "bend",
+    "intent": "gesture",
+    "zh_examples": [
+      "弯腰",
+      "弯一下腰",
+      "弯腰动作",
+      "弯弯腰"
+    ],
+    "yue_examples": [
+      "彎腰"
+    ],
+    "en_examples": [
+      "bend",
+      "bend forward"
+    ],
+    "slots": {
+      "template": "bend"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 10,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "bend"
+    },
+    "dry_run_response": "bend 模板已标定（214.csv，原幅度 1.0），需解锁并确认执行"
+  },
+  {
+    "command_id": "shake",
+    "intent": "gesture",
+    "zh_examples": [
+      "摇头",
+      "摇摇头",
+      "摇一下头",
+      "轻轻摇头",
+      "摇头动作"
+    ],
+    "yue_examples": [
+      "搖頭"
+    ],
+    "en_examples": [
+      "shake head",
+      "shake your head"
+    ],
+    "slots": {
+      "template": "shake"
+    },
+    "requires_unlock": true,
+    "requires_confirm": true,
+    "max_speed": 0,
+    "max_duration": 12,
+    "allowed_when_locked": false,
+    "safety_rules": [
+      "fresh_joints",
+      "template_calibrated",
+      "no_estop"
+    ],
+    "robot_api_mapping": {
+      "kind": "template",
+      "template": "shake"
+    },
+    "dry_run_response": "shake 模板已标定（motion1_js.csv，0.6 幅度），需解锁并确认执行"
+  }
+]

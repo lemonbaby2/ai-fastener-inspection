@@ -1,0 +1,39 @@
+move_base:
+  base_global_planner: navfn/NavfnROS
+  base_local_planner: teb_local_planner/TebLocalPlannerROS
+  controller_frequency: 15.0
+  planner_frequency: 1.0
+  global_costmap:
+    global_frame: codex_map
+    robot_base_frame: base_footprint
+    update_frequency: 5.0
+    publish_frequency: 2.0
+    static_layer:
+      enabled: true
+      map_topic: /codex_slam/map
+      first_map_only: false
+      track_unknown_space: true
+    inflation_layer:
+      enabled: true
+      inflation_radius: 0.55
+      cost_scaling_factor: 8.0
+  local_costmap:
+    global_frame: odom
+    robot_base_frame: base_footprint
+    update_frequency: 10.0
+    publish_frequency: 5.0
+  TebLocalPlannerROS:
+    map_frame: codex_map
+    odom_topic: odom
+    max_vel_x: 0.35
+    max_vel_x_backwards: 0.10
+    max_vel_theta: 0.50
+    acc_lim_x: 0.25
+    acc_lim_theta: 0.20
+    min_obstacle_dist: 0.30
+    inflation_dist: 0.45
+    include_costmap_obstacles: true
+    include_dynamic_obstacles: true
+    enable_multithreading: true
+    xy_goal_tolerance: 0.12
+    yaw_goal_tolerance: 0.17

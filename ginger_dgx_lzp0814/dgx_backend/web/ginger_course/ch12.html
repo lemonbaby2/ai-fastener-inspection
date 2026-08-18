@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 12 章 · 综合课程设计：语音、视觉与动作闭环</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="topbar"><div class="inner"><div class="brand">GINGER ROBOT · 工程实训课程</div><nav><a href="index.html">课程目录</a><a href="ch08.html">24 条命令</a><a href="ch12.html">课程设计</a></nav></div></header>
+<main class="wrap">
+<header class="chapter-head"><div class="eyebrow">CH 12 · 综合验收 · 8 学时</div><h1>综合课程设计：语音、视觉与动作闭环</h1><p>Ginger V10 机器人应用与二次编程工程实训</p></header>
+<section class="section"><h2>1. 学习目标</h2><ol><li>设计一条可审计的多模态任务链</li><li>完成异常注入、停止与恢复测试</li><li>提交可复现的源码、日志、表格和校验文件</li></ol></section>
+<section class="section"><h2>2. 核心原理</h2><p>综合项目把音频采集、ASR、文本清洗、24 条命令解析、视觉证据和受控动作串成闭环。项目不以动作数量评分，而以安全边界、证据完整、异常处理和复现能力评分。所有阶段都使用同一 request_id 或可追溯关联 ID。</p><div class="flow"><div><b>INPUT</b>设备与数据</div><div><b>PARSE</b>白名单解析</div><div><b>GATE</b>安全校验</div><div><b>EVIDENCE</b>反馈与审计</div></div></section>
+<section class="section"><h2>3. 接口与数据链路</h2><p class="api">音频转写、/api/ai/text、模型服务、动作反馈、审计与导出接口</p><p>实验记录至少包含时间、device_id、Endpoint、command_id、request_id、执行模式、响应状态和证据文件哈希。真实动作与 dry-run 必须清楚区分。</p></section>
+<section class="section"><h2>4. 工程实验</h2><ol><li>选择一个不依赖空间规划的机器人交互主题</li><li>设计正常流、设备离线、低置信度和安全门关闭用例</li><li>先完成全链路 dry-run，再由教师批准一个真实动作</li><li>打包源码、配置模板、日志、Excel、媒体 manifest 与 SHA256</li></ol></section>
+<section class="section"><h2>5. 编程实践</h2><pre class="code">result = pipeline.run(audio=&#x27;command.wav&#x27;, execute=False)
+assert result.device_id == expected_device
+assert result.command_id in allowed_24
+assert result.audit_request_id
+print(result.evidence_manifest)</pre><p class="small">示例仅展示课程调用结构；地址、超时和凭据应通过安全配置管理，不能硬编码秘密信息。</p></section>
+<section class="grid2"><div class="section safety"><h2>6. 安全边界</h2><p>综合项目不得增加新的运动意图，不得绕过安全门，不得提交凭据；真实动作只允许单条、低速、现场确认执行。</p></div><div class="section deliverable"><h2>7. 验收产物</h2><p>课程设计 ZIP、演示视频、完整日志、24 条 Excel、SHA256SUMS 与答辩材料。</p></div></section>
+
+<section class="section"><h2>8. 随堂测验</h2><ol><li>综合项目的主要评分证据是什么？</li><li>异常注入至少应覆盖哪些状态？</li><li>交付 ZIP 为什么需要 SHA256？</li></ol></section>
+<section class="section"><h2>9. 课件制作提纲</h2><table><thead><tr><th>页次</th><th>标题</th><th>讲授重点</th></tr></thead><tbody><tr><td>1</td><td>问题与目标</td><td>场景、学习目标、预期证据</td></tr><tr><td>2-3</td><td>系统与原理</td><td>输入、解析、安全门、反馈链路</td></tr><tr><td>4</td><td>接口示例</td><td>请求字段、响应字段、错误处理</td></tr><tr><td>5-7</td><td>实验演示</td><td>准备、dry-run、执行或分析、回读</td></tr><tr><td>8</td><td>安全与异常</td><td>拒绝条件、停止策略、脱敏</td></tr><tr><td>9</td><td>验收</td><td>日志、表格、媒体与 SHA256</td></tr><tr><td>10</td><td>测验与复盘</td><td>三道问题和改进方向</td></tr></tbody></table></section>
+<footer class="chapter-footer"><a href="ch11.html">上一章</a><a href="index.html">返回目录</a><a href="index.html">下一章</a></footer>
+</main></body></html>

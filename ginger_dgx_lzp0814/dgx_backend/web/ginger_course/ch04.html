@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 章 · 头部、手臂与灵巧手高层动作</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="topbar"><div class="inner"><div class="brand">GINGER ROBOT · 工程实训课程</div><nav><a href="index.html">课程目录</a><a href="ch08.html">24 条命令</a><a href="ch12.html">课程设计</a></nav></div></header>
+<main class="wrap">
+<header class="chapter-head"><div class="eyebrow">CH 04 · 机器人动作 · 4 学时</div><h1>头部、手臂与灵巧手高层动作</h1><p>Ginger V10 机器人应用与二次编程工程实训</p></header>
+<section class="section"><h2>1. 学习目标</h2><ol><li>调用白名单高层动作而非裸关节轨迹</li><li>理解 Home、挥手、头部与手部模板</li><li>记录动作边界、恢复路径和拒绝原因</li></ol></section>
+<section class="section"><h2>2. 核心原理</h2><p>课程只开放经过速度、幅度和超时约束的高层动作模板。头部、手臂和灵巧手动作共享控制授权，但风险边界不同。每次实验从 Home 开始，以 Home 或停止结束，避免上一动作残留姿态影响下一组。</p><div class="flow"><div><b>INPUT</b>设备与数据</div><div><b>PARSE</b>白名单解析</div><div><b>GATE</b>安全校验</div><div><b>EVIDENCE</b>反馈与审计</div></div></section>
+<section class="section"><h2>3. 接口与数据链路</h2><p class="api">POST /api/ai/text、POST /api/actions、GET /api/actions/{request_id}</p><p>实验记录至少包含时间、device_id、Endpoint、command_id、request_id、执行模式、响应状态和证据文件哈希。真实动作与 dry-run 必须清楚区分。</p></section>
+<section class="section"><h2>4. 工程实验</h2><ol><li>对挥手、抬头、低头、左右看进行 dry-run</li><li>对左右手打开与半握检查动作映射</li><li>选取一个上半身动作在教师确认后执行</li><li>调用恢复 Home 并核对最终姿态状态</li></ol></section>
+<section class="section"><h2>5. 编程实践</h2><pre class="code">for text in [&#x27;挥手示意&#x27;, &#x27;打开左手&#x27;, &#x27;头部向右看&#x27;, &#x27;恢复上半身 Home&#x27;]:
+    result = requests.post(base + &#x27;/api/ai/text&#x27;, json={
+        &#x27;text&#x27;: text, &#x27;execute&#x27;: False, &#x27;source&#x27;: &#x27;course-lab&#x27;
+    }, timeout=5).json()
+    print(text, result.get(&#x27;command_id&#x27;), result.get(&#x27;allowed&#x27;))</pre><p class="small">示例仅展示课程调用结构；地址、超时和凭据应通过安全配置管理，不能硬编码秘密信息。</p></section>
+<section class="grid2"><div class="section safety"><h2>6. 安全边界</h2><p>不开放裸关节角度和任意轨迹；人员不得进入手臂运动包络；执行前确认周边无夹持物。</p></div><div class="section deliverable"><h2>7. 验收产物</h2><p>动作模板矩阵、四类 dry-run JSON、一条 Home 恢复证据。</p></div></section>
+
+<section class="section"><h2>8. 随堂测验</h2><ol><li>为什么课程不直接开放裸关节轨迹？</li><li>不同动作之间为什么要恢复 Home？</li><li>手部动作的主要现场风险是什么？</li></ol></section>
+<section class="section"><h2>9. 课件制作提纲</h2><table><thead><tr><th>页次</th><th>标题</th><th>讲授重点</th></tr></thead><tbody><tr><td>1</td><td>问题与目标</td><td>场景、学习目标、预期证据</td></tr><tr><td>2-3</td><td>系统与原理</td><td>输入、解析、安全门、反馈链路</td></tr><tr><td>4</td><td>接口示例</td><td>请求字段、响应字段、错误处理</td></tr><tr><td>5-7</td><td>实验演示</td><td>准备、dry-run、执行或分析、回读</td></tr><tr><td>8</td><td>安全与异常</td><td>拒绝条件、停止策略、脱敏</td></tr><tr><td>9</td><td>验收</td><td>日志、表格、媒体与 SHA256</td></tr><tr><td>10</td><td>测验与复盘</td><td>三道问题和改进方向</td></tr></tbody></table></section>
+<footer class="chapter-footer"><a href="ch03.html">上一章</a><a href="index.html">返回目录</a><a href="ch05.html">下一章</a></footer>
+</main></body></html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 9 章 · OpenCV 图像基础与相机标定证据</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><header class="topbar"><div class="inner"><div class="brand">GINGER ROBOT · 工程实训课程</div><nav><a href="index.html">课程目录</a><a href="ch08.html">24 条命令</a><a href="ch12.html">课程设计</a></nav></div></header>
+<main class="wrap">
+<header class="chapter-head"><div class="eyebrow">CH 09 · 视觉与多模态 · 4 学时</div><h1>OpenCV 图像基础与相机标定证据</h1><p>Ginger V10 机器人应用与二次编程工程实训</p></header>
+<section class="section"><h2>1. 学习目标</h2><ol><li>读取图像尺寸、颜色空间与时间戳</li><li>完成基础相机质量检查</li><li>建立图像、标定结果与设备身份关联</li></ol></section>
+<section class="section"><h2>2. 核心原理</h2><p>视觉实验首先验证图像是否来自正确设备、正确相机和正确时间。课程使用 OpenCV 完成读取、颜色转换、清晰度估计和标定结果检查。所有图片都应进入 manifest，避免模型报告与原始证据脱节。</p><div class="flow"><div><b>INPUT</b>设备与数据</div><div><b>PARSE</b>白名单解析</div><div><b>GATE</b>安全校验</div><div><b>EVIDENCE</b>反馈与审计</div></div></section>
+<section class="section"><h2>3. 接口与数据链路</h2><p class="api">POST /api/ai/text（拍照/录像/同步采集）、媒体 manifest</p><p>实验记录至少包含时间、device_id、Endpoint、command_id、request_id、执行模式、响应状态和证据文件哈希。真实动作与 dry-run 必须清楚区分。</p></section>
+<section class="section"><h2>4. 工程实验</h2><ol><li>通过拍照命令生成一帧审计图像</li><li>读取尺寸、通道和 Laplacian 清晰度</li><li>检查时间戳与 device_id</li><li>整理原图、处理图和参数 manifest</li></ol></section>
+<section class="section"><h2>5. 编程实践</h2><pre class="code">import cv2
+
+image = cv2.imread(&#x27;frame.jpg&#x27;)
+gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+sharpness = cv2.Laplacian(gray, cv2.CV_64F).var()
+print(image.shape, sharpness)</pre><p class="small">示例仅展示课程调用结构；地址、超时和凭据应通过安全配置管理，不能硬编码秘密信息。</p></section>
+<section class="grid2"><div class="section safety"><h2>6. 安全边界</h2><p>不得采集无授权人脸或敏感屏幕；图像处理不能覆盖原始文件；证据必须保留哈希。</p></div><div class="section deliverable"><h2>7. 验收产物</h2><p>原图、处理图、清晰度表、标定检查与媒体 manifest。</p></div></section>
+
+<section class="section"><h2>8. 随堂测验</h2><ol><li>为什么时间戳和 device_id 是视觉证据的一部分？</li><li>清晰度指标低说明什么？</li><li>为什么不能覆盖原始图片？</li></ol></section>
+<section class="section"><h2>9. 课件制作提纲</h2><table><thead><tr><th>页次</th><th>标题</th><th>讲授重点</th></tr></thead><tbody><tr><td>1</td><td>问题与目标</td><td>场景、学习目标、预期证据</td></tr><tr><td>2-3</td><td>系统与原理</td><td>输入、解析、安全门、反馈链路</td></tr><tr><td>4</td><td>接口示例</td><td>请求字段、响应字段、错误处理</td></tr><tr><td>5-7</td><td>实验演示</td><td>准备、dry-run、执行或分析、回读</td></tr><tr><td>8</td><td>安全与异常</td><td>拒绝条件、停止策略、脱敏</td></tr><tr><td>9</td><td>验收</td><td>日志、表格、媒体与 SHA256</td></tr><tr><td>10</td><td>测验与复盘</td><td>三道问题和改进方向</td></tr></tbody></table></section>
+<footer class="chapter-footer"><a href="ch08.html">上一章</a><a href="index.html">返回目录</a><a href="ch10.html">下一章</a></footer>
+</main></body></html>

@@ -1,0 +1,15 @@
+[Unit]
+Description=Ginger DGX integrated robot control gateway
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/nvidia/dgx_backend
+ExecStart=/usr/bin/python3 /home/nvidia/dgx_backend/app.py --host 0.0.0.0 --port 8877
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

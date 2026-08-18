@@ -1,0 +1,38 @@
+{
+  "course_id": "ginger-v10-secondary-programming-20260818",
+  "title": "Ginger V10 机器人应用与二次编程课程",
+  "source_reference": "Patrol 12章静态课程讲义",
+  "app_route": "secondary-programming",
+  "html_course_path": "/static/ginger_course/index.html",
+  "weeks": 18,
+  "active_domains": [
+    "设备基线与安全",
+    "状态回读与弱网诊断",
+    "底盘与上半身高层动作",
+    "语音、ASR 与 JSON 命令编排",
+    "OpenCV、YOLO 与 VLM 证据链",
+    "多模态数据质量与动作回归",
+    "综合项目、验收与归档"
+  ],
+  "excluded_domains": [
+    "navigation",
+    "mapping",
+    "localization",
+    "slam",
+    "waypoint",
+    "patrol"
+  ],
+  "command_catalog": {
+    "source_count": 29,
+    "active_count": 24,
+    "excluded_intents": ["mapping", "patrol", "patrol_stop", "navigate"]
+  },
+  "endpoints": [
+    {"device_id": "ginger-01", "endpoint": "http://192.168.1.217:8877", "state": "configured"},
+    {"device_id": "ginger-02", "endpoint": "http://192.168.1.203:8877", "state": "configured_pending_field_check"},
+    {"device_id": "ginger-03", "endpoint": null, "state": "reserved_disabled"},
+    {"device_id": "patrol-01", "endpoint": null, "state": "reserved_disabled"},
+    {"device_id": "patrol-02", "endpoint": null, "state": "reserved_disabled"},
+    {"device_id": "patrol-03", "endpoint": null, "state": "reserved_disabled"}
+  ]
+}

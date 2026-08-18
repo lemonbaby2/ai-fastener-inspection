@@ -1,0 +1,138 @@
+[
+  {
+    "phase": 0,
+    "title": "工程与数学底座",
+    "range": "W01-W04",
+    "hours": 60,
+    "role": "系统/算法基础",
+    "priority": "P0",
+    "stack": ["Python", "NumPy", "PyTorch", "Linux", "Git", "CMake", "Docker"],
+    "phase_output": "统一训练模板、配置、日志、测试、复现实验与 GPU 基准",
+    "weeks_detail": [
+      {"week":1,"hours":15,"title":"Linux、Git 与可重复环境","tasks":["建立分支、评审和版本标签规范","固定 Python/CUDA/容器依赖","实现一键环境自检"],"lab":"在 DGX 和开发机复现同一矩阵计算基准","output":"环境锁定文件、设备清单与复现记录","safety":"密钥只通过环境变量或 SSH agent 注入"},
+      {"week":2,"hours":15,"title":"Python、NumPy 与数据工程","tasks":["掌握向量化、广播和内存布局","实现 Dataset/DataLoader 与数据校验","建立配置和随机种子规范"],"lab":"比较循环、NumPy 与 Torch 的吞吐和误差","output":"数据模板、基准报告与单元测试","safety":"训练集、验证集和测试集严格隔离"},
+      {"week":3,"hours":15,"title":"矩阵微积分、概率与数值优化","tasks":["推导链式法则、MLE/MAP 和常用分布","实现梯度下降、Adam 与数值梯度检查","分析条件数、正则化和稳定性"],"lab":"手写线性回归并与 autograd 对照","output":"推导笔记、梯度检查与收敛曲线","safety":"数值异常必须触发训练停止而非静默继续"},
+      {"week":4,"hours":15,"title":"C++/CMake、测试与 GPU 基准","tasks":["建立 CMake 工程和 Python 绑定","实现 CPU/GPU 计时与显存测量","接入日志、测试和实验清单"],"lab":"实现同一算子的 Python、C++、CUDA 基准","output":"统一训练模板 V1 与性能基线","safety":"禁止未经分析的自定义 CUDA 内核进入控制进程"}
+    ]
+  },
+  {
+    "phase": 1,
+    "title": "动力学、序列建模与世界模型",
+    "range": "W05-W12",
+    "hours": 120,
+    "role": "世界模型/时序",
+    "priority": "P1",
+    "stack": ["MLP", "CNN", "TCN", "LSTM", "Transformer", "RSSM"],
+    "phase_output": "350 步动作条件化 rollout，与 persistence、MLP、LSTM 基线统一比较",
+    "weeks_detail": [
+      {"week":5,"hours":15,"title":"系统辨识与预测基线","tasks":["定义状态、动作和观测","建立 persistence、线性和 MLP 基线","设计时间切分与泄漏检查"],"lab":"用 rosbag 构建固定窗口预测数据集","output":"基线误差表与数据字典","safety":"模型预测不接真实控制"},
+      {"week":6,"hours":15,"title":"CNN/TCN 时序编码","tasks":["比较因果卷积和扩张卷积","实现多尺度感受野","分析短期预测延迟"],"lab":"训练 TCN 预测 odom 与关节序列","output":"TCN 模型卡与消融","safety":"所有输入必须包含时间戳和缺失掩码"},
+      {"week":7,"hours":15,"title":"LSTM 与循环状态","tasks":["理解门控和截断反向传播","实现隐藏状态重置策略","比较 teacher forcing"],"lab":"完成 50/100 步动作条件预测","output":"LSTM 基线与漂移曲线","safety":"跨任务不得错误复用隐藏状态"},
+      {"week":8,"hours":15,"title":"Transformer 序列模型","tasks":["实现因果注意力和位置编码","比较序列长度与显存","加入动作 token"],"lab":"与 TCN/LSTM 同预算比较","output":"Transformer 基线与吞吐报告","safety":"在线推理必须限制上下文和超时"},
+      {"week":9,"hours":15,"title":"Teacher Forcing 与 Scheduled Sampling","tasks":["分析暴露偏差","实现采样率调度","比较一步损失和 rollout 损失"],"lab":"评估 50 到 350 步误差增长","output":"采样策略消融报告","safety":"不得只报告一步预测指标"},
+      {"week":10,"hours":15,"title":"Latent Dynamics 与 RSSM","tasks":["构建随机和确定性隐状态","实现 KL 平衡与重建损失","评估 latent rollout"],"lab":"训练轻量 RSSM 并回放传感器序列","output":"RSSM 检查点与 latent 可视化","safety":"隐状态不可替代真实安全传感器"},
+      {"week":11,"hours":15,"title":"物理约束与多步损失","tasks":["加入速度、能量和运动学约束","设计多尺度 rollout loss","分析约束权重"],"lab":"比较无约束和物理约束模型","output":"约束消融与失败样例","safety":"物理约束不能掩盖数据异常"},
+      {"week":12,"hours":15,"title":"350 步世界模型验收","tasks":["冻结评测协议","统一比较 persistence/MLP/LSTM/TCN/Transformer/RSSM","统计延迟和显存"],"lab":"完成 350 步动作条件化盲测","output":"世界模型 V1、模型卡与复现实验","safety":"验收仅限离线回放和仿真"}
+    ]
+  },
+  {
+    "phase": 2,
+    "title": "记忆、状态估计与不确定性",
+    "range": "W13-W20",
+    "hours": 120,
+    "role": "状态估计/可信 AI",
+    "priority": "P1",
+    "stack": ["Kalman", "EKF", "Belief State", "Ensemble", "MC Dropout", "OOD"],
+    "phase_output": "记忆增强误差修正器、可靠性图、NLL/CRPS 与 OOD 失败分析",
+    "weeks_detail": [
+      {"week":13,"hours":15,"title":"状态空间与 Kalman Filter","tasks":["定义线性状态空间模型","推导预测和更新","分析过程与测量噪声"],"lab":"融合 odom 与模拟 IMU","output":"KF 基线和创新序列","safety":"创新异常时状态必须标记无效"},
+      {"week":14,"hours":15,"title":"EKF 与非线性观测","tasks":["推导 Jacobian","处理角度归一化","实现一致性检查"],"lab":"融合二维位姿、IMU 与 LiDAR 观测","output":"EKF 轨迹和 NIS/NEES 报告","safety":"坐标系和时间同步不通过不得融合"},
+      {"week":15,"hours":15,"title":"部分可观测与 LSTM Memory","tasks":["构建遮挡和缺失观测","训练记忆增强修正器","比较固定窗口和循环记忆"],"lab":"随机丢帧条件下恢复状态","output":"缺失观测鲁棒性曲线","safety":"缺失关键安全观测时仍拒绝运动"},
+      {"week":16,"hours":15,"title":"Belief State 与滤波融合","tasks":["统一均值、协方差和隐状态接口","比较滤波前后残差","设计重置机制"],"lab":"将 EKF belief 输入序列模型","output":"混合状态估计器 V1","safety":"重定位或跳变必须清空旧 belief"},
+      {"week":17,"hours":15,"title":"Aleatoric 不确定性","tasks":["学习异方差回归","实现 Gaussian NLL 与分位数回归","分析传感噪声"],"lab":"预测均值和观测噪声区间","output":"NLL/CRPS 与覆盖率","safety":"区间过窄视为校准失败"},
+      {"week":18,"hours":15,"title":"Epistemic 不确定性","tasks":["训练 Deep Ensemble","实现 MC Dropout","比较模型分歧"],"lab":"对未见场景计算模型不确定性","output":"ensemble 消融与成本报告","safety":"高模型分歧必须进入人工复核"},
+      {"week":19,"hours":15,"title":"Calibration 与可靠性图","tasks":["计算 ECE、coverage 和 sharpness","使用温度缩放或保序校准","分析分桶偏差"],"lab":"生成可靠性图和风险覆盖曲线","output":"校准器与验收阈值","safety":"阈值从独立验证集确定"},
+      {"week":20,"hours":15,"title":"OOD 检测与失败分类","tasks":["构建光照、遮挡、传感异常 OOD 集","比较能量、距离和 ensemble 指标","形成失败分类树"],"lab":"回放 OOD 并验证拒绝策略","output":"可信状态估计 V1 与失败案例库","safety":"OOD 结果只触发降级或停止"}
+    ]
+  },
+  {
+    "phase": 3,
+    "title": "主动学习、优化与模型预测控制",
+    "range": "W21-W28",
+    "hours": 120,
+    "role": "优化/MPC",
+    "priority": "P1",
+    "stack": ["Bayesian Optimization", "CMA-ES", "CEM", "LQR", "MPC"],
+    "phase_output": "同预算随机搜索、CMA-ES、BO 对比，规划动作经高保真仿真复验",
+    "weeks_detail": [
+      {"week":21,"hours":15,"title":"约束优化与实验设计","tasks":["定义目标、约束和预算","实现可复现实验队列","区分硬约束和软惩罚"],"lab":"优化预测模型超参数","output":"优化问题声明和随机搜索基线","safety":"真实设备不参与无边界参数搜索"},
+      {"week":22,"hours":15,"title":"CMA-ES","tasks":["理解协方差自适应","实现边界和重启策略","分析并行评估"],"lab":"用 CMA-ES 优化模型与控制代价","output":"收敛曲线和种子方差","safety":"候选只在仿真中评估"},
+      {"week":23,"hours":15,"title":"Bayesian Optimization","tasks":["学习 GP/TPE 代理模型","实现 EI/UCB acquisition","处理噪声观测"],"lab":"同预算比较 BO 与 CMA-ES","output":"样本效率报告","safety":"高风险区域由约束模型屏蔽"},
+      {"week":24,"hours":15,"title":"主动学习与数据选择","tasks":["比较不确定性、分歧和多样性采样","建立标注预算","避免采样偏差"],"lab":"从相机和 rosbag 池选择复核样本","output":"主动学习批次与收益曲线","safety":"模型预测不能直接当真值"},
+      {"week":25,"hours":15,"title":"Shooting 与 CEM 规划","tasks":["实现动作序列采样","使用世界模型 rollout 打分","加入约束投影"],"lab":"在仿真中规划短时轨迹","output":"CEM planner 和实时性报告","safety":"规划输出保持 shadow-only"},
+      {"week":26,"hours":15,"title":"LQR 与局部线性控制","tasks":["线性化动力学","求解 Riccati 方程","比较反馈和开环"],"lab":"完成轨迹跟踪仿真","output":"LQR 基线与稳定域分析","safety":"模型失配超界立即切换保守控制"},
+      {"week":27,"hours":15,"title":"约束 MPC","tasks":["构建滚动时域优化","加入输入、状态和障碍约束","实现 warm start"],"lab":"比较 MPC、CEM 和 LQR","output":"MPC 控制器与延迟分解","safety":"求解超时必须输出停止而非旧动作"},
+      {"week":28,"hours":15,"title":"高保真复验与优化验收","tasks":["锁定相同评估预算","进行域随机化复验","汇总失败和置信区间"],"lab":"盲测随机搜索/CMA-ES/BO 和三类规划器","output":"优化与 MPC V1 验收报告","safety":"不通过高保真复验不得上实机"}
+    ]
+  },
+  {
+    "phase": 4,
+    "title": "机器人学、ROS 2 与强化学习",
+    "range": "W29-W38",
+    "hours": 150,
+    "role": "机器人/RL",
+    "priority": "P0",
+    "stack": ["SE(3)", "MuJoCo", "Gymnasium", "PPO", "SAC", "TD3", "ROS 2"],
+    "phase_output": "机械臂 reach/pick-place 环境，经典控制、RL 与模型规划同台比较",
+    "weeks_detail": [
+      {"week":29,"hours":15,"title":"坐标变换与 SE(3)","tasks":["掌握旋转、四元数和齐次变换","实现 TF 树检查","验证手眼坐标链"],"lab":"用已知点验证多坐标系变换","output":"SE(3) 工具与误差测试","safety":"坐标链不闭合时禁止动作"},
+      {"week":30,"hours":15,"title":"正逆运动学与 Jacobian","tasks":["实现 FK/IK","分析奇异位形","计算速度 Jacobian"],"lab":"机械臂 reach 数值 IK","output":"运动学库与工作空间图","safety":"关节限位和自碰约束始终开启"},
+      {"week":31,"hours":15,"title":"动力学与 PID/LQR/MPC 对照","tasks":["理解质量矩阵和重力项","调试 PID","复现实用基线"],"lab":"仿真关节轨迹跟踪","output":"经典控制基准","safety":"基线控制器作为 RL 回退策略"},
+      {"week":32,"hours":15,"title":"Gymnasium 与 MuJoCo 环境","tasks":["定义 observation/action/reward/termination","实现向量化环境","建立确定性评测"],"lab":"构建 reach 环境","output":"环境 V1 与随机策略基线","safety":"终止条件覆盖碰撞和越界"},
+      {"week":33,"hours":15,"title":"PPO 稳定训练","tasks":["理解 GAE 和 clipped objective","实现归一化与并行采样","诊断 value collapse"],"lab":"训练 PPO reach","output":"PPO 检查点、曲线和种子统计","safety":"奖励不得鼓励高速碰撞"},
+      {"week":34,"hours":15,"title":"SAC 连续控制","tasks":["理解熵正则和双 Q","调试温度参数","比较样本效率"],"lab":"训练 SAC reach/push","output":"SAC 模型与消融","safety":"动作在环境与执行器双重限幅"},
+      {"week":35,"hours":15,"title":"TD3 与确定性策略","tasks":["实现延迟更新和目标平滑","分析探索噪声","比较 SAC/TD3"],"lab":"同预算训练 TD3","output":"三算法对比报告","safety":"报告均值、方差和最坏案例"},
+      {"week":36,"hours":15,"title":"Pick-Place 奖励与课程学习","tasks":["分解 reach/grasp/lift/place","设计稀疏与稠密奖励","避免 reward hacking"],"lab":"构建 pick-place curriculum","output":"任务环境 V2 与奖励审计","safety":"成功判定来自物理状态而非奖励值"},
+      {"week":37,"hours":15,"title":"ROS 2 Topic/Service/Action 与 rosbag","tasks":["封装策略推理节点","实现 QoS 和生命周期","记录可回放 rosbag"],"lab":"策略接仿真 ROS 2 桥","output":"ROS 2 策略 sidecar","safety":"策略节点无权直接连接 Ginger ROS1 控制 topic"},
+      {"week":38,"hours":15,"title":"经典控制、RL 与模型规划验收","tasks":["统一成功率、碰撞率和能耗指标","评估 OOD 和延迟","完成策略门控"],"lab":"盲测 PID/LQR/MPC/PPO/SAC/TD3/CEM","output":"RL 阶段模型卡和方法选择","safety":"只选通过碰撞零容忍门槛的候选"}
+    ]
+  },
+  {
+    "phase": 5,
+    "title": "模仿学习、视觉与 VLM",
+    "range": "W39-W46",
+    "hours": 120,
+    "role": "模仿学习/VLM",
+    "priority": "P1",
+    "stack": ["BC", "DAgger", "ACT", "Diffusion Policy", "Offline RL", "VLM", "LeRobot"],
+    "phase_output": "语言条件桌面操作策略，与纯视觉 BC 比较成功率和泛化",
+    "weeks_detail": [
+      {"week":39,"hours":15,"title":"机器人数据集与 LeRobot 规范","tasks":["定义 episode、时间戳和多相机同步","保存动作、状态与语言","建立质检"],"lab":"转换一批示教数据","output":"LeRobot 风格数据集 V1","safety":"隐私、许可和数据来源必须可追溯"},
+      {"week":40,"hours":15,"title":"Behavior Cloning","tasks":["训练单步和序列 BC","处理动作归一化","分析 covariate shift"],"lab":"纯视觉 reach/pick BC","output":"BC 基线与失败回放","safety":"策略保持仿真或离线推理"},
+      {"week":41,"hours":15,"title":"DAgger 与人机协同采样","tasks":["理解 on-policy 数据聚合","定义专家接管接口","控制标注成本"],"lab":"仿真中迭代 DAgger","output":"数据增长与成功率曲线","safety":"真实设备不自动收集危险状态"},
+      {"week":42,"hours":15,"title":"ACT 与动作分块","tasks":["实现 chunking 和时序集成","比较 chunk 长度","分析延迟和抖动"],"lab":"训练 ACT 桌面操作","output":"ACT 模型卡与实时性报告","safety":"动作块执行前仍逐周期经过安全仲裁"},
+      {"week":43,"hours":15,"title":"Diffusion Policy","tasks":["理解条件去噪和动作 horizon","训练轻量扩散策略","比较采样步数"],"lab":"在同一数据集对比 ACT/BC/DP","output":"Diffusion Policy 检查点与消融","safety":"截断推理超时并回退停止"},
+      {"week":44,"hours":15,"title":"Offline RL 与分布外动作","tasks":["理解 CQL/IQL 基础","分析行为分布约束","建立 OPE 指标"],"lab":"离线比较 BC 与 IQL 候选","output":"离线 RL 风险报告","safety":"无可靠 OPE 不进入实机候选"},
+      {"week":45,"hours":15,"title":"视觉语言对齐与场景描述","tasks":["比较 CLIP/SigLIP 视觉编码","设计图文对齐任务","使用 LoRA 微调"],"lab":"训练轻量场景理解适配器","output":"VLM 适配器与数据卡","safety":"语言模型只输出视觉摘要"},
+      {"week":46,"hours":15,"title":"VLM 泛化与离线评估","tasks":["比较视觉分类和视觉语言理解","评估新物体、新说法和干扰","建立人工复核流程"],"lab":"在回放集运行 VLM 场景问答","output":"VLM 评估与接地率报告","safety":"VLM 不发布 ROS、HTTP、cmd_vel 或关节命令"}
+    ]
+  },
+  {
+    "phase": 6,
+    "title": "Isaac Lab、Sim2Real 与作品集收口",
+    "range": "W47-W52",
+    "hours": 90,
+    "role": "Sim2Real/科研工程",
+    "priority": "P0",
+    "stack": ["Isaac Lab", "Domain Randomization", "System Identification", "TensorRT", "Safety Case"],
+    "phase_output": "并行训练、消融、失败分类、部署延迟测量、技术报告与可复现作品集",
+    "weeks_detail": [
+      {"week":47,"hours":15,"title":"Isaac Lab 并行环境","tasks":["建立机器人资产和传感器","配置并行环境","验证仿真吞吐"],"lab":"迁移 reach/pick-place 到 Isaac Lab","output":"Isaac 环境 V1 与 FPS 基线","safety":"资产限位和碰撞几何必须审核"},
+      {"week":48,"hours":15,"title":"System Identification","tasks":["估计质量、摩擦和执行延迟","设计激励轨迹","拟合参数分布"],"lab":"用安全日志校准仿真参数","output":"辨识报告与参数置信区间","safety":"实机激励仅限现场低风险幅度"},
+      {"week":49,"hours":15,"title":"Domain Randomization","tasks":["随机化动力学、视觉和传感噪声","设计课程难度","避免过宽分布"],"lab":"训练鲁棒策略并做未见域测试","output":"随机化消融和鲁棒性曲线","safety":"覆盖真实测量范围而非任意噪声"},
+      {"week":50,"hours":15,"title":"延迟模型、压缩与边缘部署","tasks":["注入网络、推理和执行延迟","导出 ONNX/TensorRT","量化并测量 P50/P95/P99"],"lab":"DGX 推理、Ginger 调用的 shadow 压测","output":"部署镜像与延迟预算","safety":"P99 超预算时不得进入动作链"},
+      {"week":51,"hours":15,"title":"Sim2Real 安全门与有限实机验收","tasks":["构建 safety case","定义停止、接管和回滚","执行低速单动作试验"],"lab":"现场急停值守下完成最小风险验收","output":"实机差距报告与批准清单","safety":"未获人工批准的策略保持 shadow-only"},
+      {"week":52,"hours":15,"title":"消融、失败分类与作品集答辩","tasks":["冻结代码、数据和模型版本","完成统计、消融和失败树","编写技术报告与复现指南"],"lab":"从零复现代表性实验并进行答辩","output":"完整作品集、模型卡、数据卡和部署报告","safety":"未完成能力必须明确标注 planned 或 blocked"}
+    ]
+  }
+]

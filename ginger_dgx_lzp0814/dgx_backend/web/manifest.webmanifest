@@ -1,0 +1,10 @@
+{
+  "name": "Ginger DGX 教学与机器人中控",
+  "short_name": "Ginger Lab",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f5f3",
+  "theme_color": "#17201d",
+  "description": "Ginger + DGX 多模态感知、任务编排、安全控制与20周教学实训"
+}

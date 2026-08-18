@@ -1,0 +1,249 @@
+{
+    "server":  {
+                   "host":  "0.0.0.0",
+                   "port":  8877
+               },
+    "robot":  {
+                  "wired_interface":  "enP7s7",
+                  "base_urls":  [
+                                    "http://192.168.1.200:8765",
+                                    "http://192.168.1.240:8765"
+                                ],
+                  "state_bridge_urls":  [
+                                            "http://192.168.1.200:8767",
+                                            "http://192.168.1.240:8767"
+                                        ],
+                  "bridge_poll_interval_s":  0.05,
+                  "bridge_primary_timeout_s":  0.8,
+                  "bridge_fallback_timeout_s":  5.0,
+                  "read_timeout_s":  18,
+                  "action_timeout_s":  50,
+                  "poll_endpoints":  [
+                                         {
+                                             "name":  "safety",
+                                             "path":  "/api/safety/status",
+                                             "timeout_s":  12,
+                                             "interval_s":  4,
+                                             "stale_after_s":  18
+                                         },
+                                         {
+                                             "name":  "upper_body",
+                                             "path":  "/api/upper_body/status",
+                                             "timeout_s":  18,
+                                             "interval_s":  6,
+                                             "stale_after_s":  24
+                                         },
+                                         {
+                                             "name":  "version",
+                                             "path":  "/api/site/version",
+                                             "timeout_s":  5,
+                                             "interval_s":  30,
+                                             "stale_after_s":  90
+                                         },
+                                         {
+                                             "name":  "health",
+                                             "path":  "/api/health",
+                                             "timeout_s":  12,
+                                             "interval_s":  15,
+                                             "stale_after_s":  45
+                                         },
+                                         {
+                                             "name":  "state",
+                                             "path":  "/api/state",
+                                             "timeout_s":  15,
+                                             "interval_s":  10,
+                                             "stale_after_s":  40
+                                         },
+                                         {
+                                             "name":  "slam",
+                                             "path":  "/api/slam/status",
+                                             "timeout_s":  18,
+                                             "interval_s":  30,
+                                             "stale_after_s":  90
+                                         },
+                                         {
+                                             "name":  "map",
+                                             "path":  "/api/map/info",
+                                             "timeout_s":  12,
+                                             "interval_s":  30,
+                                             "stale_after_s":  90
+                                         }
+                                     ]
+              },
+    "safety":  {
+                   "state_ttl_s":  0.8,
+                   "joint_ttl_s":  0.8,
+                   "odom_ttl_s":  0.8,
+                   "map_ttl_s":  120.0
+               },
+    "lidar":  {
+                  "model_hint":  "RPLIDAR A2-family serial/USB 2D LiDAR",
+                  "max_scan_age_s":  0.8,
+                  "min_points":  30,
+                  "expected_topic":  "/scan",
+                  "expected_frame":  "laser"
+              },
+    "school_integration":  {
+                               "mode":  "adapter_pending",
+                               "adapter_url":  "",
+                               "supported_auth":  [
+                                                      "OIDC",
+                                                      "LDAP",
+                                                      "REST token"
+                                                  ]
+                           },
+    "audit":  {
+                  "task_log":  "/home/nvidia/ginger-dgx-data/logs/tasks.jsonl",
+                  "event_log":  "/home/nvidia/ginger-dgx-data/logs/events.jsonl"
+              },
+    "course":  {
+                   "ideas_log":  "/home/nvidia/ginger-dgx-data/course/ideas.jsonl"
+               },
+    "camera":  {
+                   "default_camera":  "front",
+                   "sources":  [
+                                   {
+                                       "id":  "front",
+                                       "label":  "前置 2D",
+                                       "url":  "http://192.168.1.200:8766/api/stream/2d/front.jpg",
+                                       "fallback_urls":  [
+                                                             "http://192.168.1.240:8766/api/stream/2d/front.jpg"
+                                                         ],
+                                       "initial_delay_s":  0.0,
+                                       "selected_interval_s":  0.08,
+                                       "interval_s":  0.25,
+                                       "selected_fallback_interval_s":  0.20,
+                                       "fallback_interval_s":  1.0,
+                                       "timeout_s":  0.8,
+                                       "fallback_timeout_s":  5.0,
+                                       "fallback_unchanged_stale_s":  8.0,
+                                       "full_timeout_s":  15
+                                   },
+                                   {
+                                       "id":  "sence",
+                                       "label":  "场景 2D",
+                                       "url":  "http://192.168.1.200:8766/api/stream/2d/sence.jpg",
+                                       "fallback_urls":  [
+                                                             "http://192.168.1.240:8766/api/stream/2d/sence.jpg"
+                                                         ],
+                                       "initial_delay_s":  0.1,
+                                       "selected_interval_s":  0.08,
+                                       "interval_s":  0.25,
+                                       "selected_fallback_interval_s":  0.20,
+                                       "fallback_interval_s":  1.0,
+                                       "timeout_s":  0.8,
+                                       "fallback_timeout_s":  5.0,
+                                       "fallback_unchanged_stale_s":  8.0,
+                                       "full_timeout_s":  15
+                                   },
+                                   {
+                                       "id":  "depth",
+                                       "label":  "3D 深度",
+                                       "url":  "http://192.168.1.200:8766/api/stream/3d/depth.jpg",
+                                       "fallback_urls":  [
+                                                             "http://192.168.1.240:8766/api/stream/3d/depth.jpg"
+                                                         ],
+                                       "initial_delay_s":  0.3,
+                                       "selected_interval_s":  0.12,
+                                       "interval_s":  0.35,
+                                       "selected_fallback_interval_s":  0.35,
+                                       "fallback_interval_s":  1.5,
+                                       "timeout_s":  1.0,
+                                       "fallback_timeout_s":  8.0,
+                                       "fallback_unchanged_stale_s":  12.0,
+                                       "full_timeout_s":  15
+                                   },
+                                   {
+                                       "id":  "ir",
+                                       "label":  "3D IR",
+                                       "url":  "http://192.168.1.200:8766/api/stream/3d/ir.jpg",
+                                       "fallback_urls":  [
+                                                             "http://192.168.1.240:8766/api/stream/3d/ir.jpg"
+                                                         ],
+                                       "initial_delay_s":  0.5,
+                                       "selected_interval_s":  0.12,
+                                       "interval_s":  0.35,
+                                       "selected_fallback_interval_s":  0.35,
+                                       "fallback_interval_s":  1.5,
+                                       "timeout_s":  1.0,
+                                       "fallback_timeout_s":  8.0,
+                                       "fallback_unchanged_stale_s":  12.0,
+                                       "full_timeout_s":  15
+                                   },
+                                   {
+                                       "id":  "back",
+                                       "label":  "后置 2D",
+                                       "url":  "http://192.168.1.200:8766/api/stream/2d/back.jpg",
+                                       "fallback_urls":  [
+                                                             "http://192.168.1.240:8766/api/stream/2d/back.jpg"
+                                                         ],
+                                       "initial_delay_s":  0.2,
+                                       "selected_interval_s":  0.08,
+                                       "interval_s":  0.25,
+                                       "selected_fallback_interval_s":  0.20,
+                                       "fallback_interval_s":  1.0,
+                                       "timeout_s":  0.8,
+                                       "fallback_timeout_s":  5.0,
+                                       "fallback_unchanged_stale_s":  8.0,
+                                       "full_timeout_s":  15
+                                   },
+                                   {
+                                       "id":  "rgb",
+                                       "label":  "3D RGB",
+                                       "url":  "http://192.168.1.200:8766/api/stream/3d/rgb.jpg",
+                                       "fallback_urls":  [
+                                                             "http://192.168.1.240:8766/api/stream/3d/rgb.jpg"
+                                                         ],
+                                       "initial_delay_s":  0.4,
+                                       "selected_interval_s":  0.12,
+                                       "interval_s":  0.35,
+                                       "selected_fallback_interval_s":  0.35,
+                                       "fallback_interval_s":  1.5,
+                                       "timeout_s":  1.0,
+                                       "fallback_timeout_s":  8.0,
+                                       "fallback_unchanged_stale_s":  12.0,
+                                       "full_timeout_s":  15
+                                   }
+                               ],
+                   "calibration":  {
+
+                                   }
+               },
+    "media":  {
+                  "storage_root":  "/home/nvidia/ginger-dgx-data",
+                  "record_fps":  10,
+                  "max_record_duration_s":  1800
+              },
+    "ai":  {
+               "command_url":  "http://127.0.0.1:18081",
+               "whisper_url":  "http://127.0.0.1:7860",
+               "vision_url":  "http://127.0.0.1:7861",
+               "vision_cameras":  [
+                                      "front",
+                                      "sence",
+                                      "back",
+                                      "rgb"
+                                  ],
+               "vision_interval_s":  0.03,
+               "vision_timeout_s":  3,
+               "vision_confidence":  0.18,
+               "vision_low_light":  "off"
+           },
+    "dgx_services":  [
+                         {
+                             "name":  "命令蒸馏模型",
+                             "url":  "http://127.0.0.1:18081/health",
+                             "role":  "TensorRT command + CPU safety gate"
+                         },
+                         {
+                             "name":  "Whisper 语音",
+                             "url":  "http://127.0.0.1:7860/",
+                             "role":  "speech to text"
+                         },
+                         {
+                             "name":  "YOLOv5 视觉",
+                             "url":  "http://127.0.0.1:7861/health",
+                             "role":  "GPU object detection API"
+                         }
+                     ]
+}
